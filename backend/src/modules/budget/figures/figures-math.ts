@@ -62,6 +62,17 @@ export interface MonthTotal extends Spending {
 }
 
 /**
+ * @interface DaySpend
+ * @description One day of a month against the same day of the month before.
+ */
+export interface DaySpend {
+    day: number; /*!< The day of the month, from 1 */
+    spent: Maybe<number>; /*!< Euros spent that day, null for a day still to come */
+    total: Maybe<number>; /*!< Euros spent from the 1st to that day, null for a day still to come */
+    previousTotal: number; /*!< Euros the month before spent from its 1st to the same day, or to its last day when shorter */
+}
+
+/**
  * @interface WeekdaySpend
  * @description What a weekday usually costs.
  */
@@ -145,6 +156,62 @@ function weekdayOf(day: string): number {
  */
 function dayOfMonth(day: string): number {
     return Number(day.slice(8, 10));
+}
+
+/**
+ * @function daysIn
+ * @description How many days a month has.
+ */
+function daysIn(month: string): number {
+    const [year = 1970, index = 1] = month.split('-').map(Number);
+
+    return new Date(Date.UTC(year, index, 0)).getUTCDate();
+}
+
+/**
+ * @interface RunningTotals
+ * @description What a month spent each day and from its 1st to each day, the 1st first.
+ */
+interface RunningTotals {
+    spent: number[]; /*!< Euros spent each day */
+    totals: number[]; /*!< Euros spent from the 1st to each day */
+}
+
+/**
+ * @function runningTotals
+ * @description What a month spent each day and from its 1st to each day, for every day of a month as long as the one
+ * measured against: a shorter month keeps its last total on the days it lacks.
+ */
+function runningTotals(rows: readonly Pick<OperationRow, 'day' | 'amount' | 'rateToEuro'>[], month: string, length: number): RunningTotals {
+    const spent = Array.from({ length }, () => 0);
+
+    for (const row of rows) {
+        if (monthOf(row.day) === month && dayOfMonth(row.day) <= length) {
+            spent[dayOfMonth(row.day) - 1] = (spent[dayOfMonth(row.day) - 1] ?? 0) + euroAmount(row);
+        }
+    }
+
+    return { spent, totals: spent.reduce<number[]>((sums, amount) => [...sums, (sums.at(-1) ?? 0) + amount], []) };
+}
+
+/**
+ * @function dailySpending
+ * @description Each day of a month, what it spent that day and since the 1st, against what the month before spent by
+ * the same day. In the current month, the days after today have no figure of their own.
+ *
+ * @param {readonly OperationRow[]} rows The operations of the month and of the month before, at least.
+ * @param {string} month The month, as `YYYY-MM`.
+ * @param {string} today The owner's day, as `YYYY-MM-DD`.
+ *
+ * @returns {DaySpend[]} The days, the 1st first.
+ */
+export function dailySpending(rows: readonly Pick<OperationRow, 'day' | 'amount' | 'rateToEuro'>[], month: string, today: string): DaySpend[] {
+    const length = daysIn(month);
+    const lastDay = month !== monthOf(today) ? length : dayOfMonth(today);
+    const current = runningTotals(rows, month, length);
+    const previous = runningTotals(rows, shiftMonth(month, -1), length);
+
+    return current.totals.map((total, index) => ({ day: index + 1, spent: index < lastDay ? current.spent[index] ?? 0 : null, total: index < lastDay ? total : null, previousTotal: previous.totals[index] ?? 0 }));
 }
 
 /**

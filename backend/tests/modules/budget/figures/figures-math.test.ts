@@ -1,4 +1,4 @@
-import { compareMonth, latestPlace, monthTotals, nameSuggestions, shiftDay, shiftMonth, spendingHabits } from 'src/modules/budget/figures/figures-math';
+import { compareMonth, dailySpending, latestPlace, monthTotals, nameSuggestions, shiftDay, shiftMonth, spendingHabits } from 'src/modules/budget/figures/figures-math';
 import type { OperationRow } from 'src/modules/budget/places/places-service';
 import { describe, expect, it } from 'vitest';
 
@@ -49,6 +49,28 @@ describe('compareMonth', () => {
         expect(comparison.referenceCount).toBe(2);
         expect(comparison.current).toEqual({ spent: 30, byCategory: { coffee: 30 } });
         expect(comparison.usual).toEqual({ spent: 20, byCategory: { coffee: 5, rent: 15 } });
+    });
+});
+
+describe('dailySpending', () => {
+    it('sets each day against the same day of the month before and stops at today', () => {
+        const rows = [
+            row({ day: '2026-11-01', amount: 10 }),
+            row({ day: '2026-11-02', amount: 20, rateToEuro: 0.5 }),
+            row({ day: '2026-10-02', amount: 5 }),
+            row({ day: '2026-10-31', amount: 100 }),
+            row({ day: '2026-09-01', amount: 999 })
+        ];
+        const days = dailySpending(rows, '2026-11', '2026-11-02');
+
+        expect(days).toHaveLength(30);
+        expect(days.slice(0, 3)).toEqual([{ day: 1, spent: 10, total: 10, previousTotal: 0 }, { day: 2, spent: 10, total: 20, previousTotal: 5 }, { day: 3, spent: null, total: null, previousTotal: 5 }]);
+    });
+
+    it('keeps the last total of a shorter month before', () => {
+        const days = dailySpending([row({ day: '2026-02-28', amount: 40 })], '2026-03', '2026-11-02');
+
+        expect(days.at(-1)).toEqual({ day: 31, spent: 0, total: 0, previousTotal: 40 });
     });
 });
 
