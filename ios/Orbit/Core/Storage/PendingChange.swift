@@ -108,4 +108,18 @@ struct PendingOperations: Equatable {
 
         return change
     }
+
+    /**
+     * @method dailyChange
+     * @description How the changes waiting move what each day of a month spent, which the server's figures don't count
+     * yet: each operation as it now reads is added, and as the server holds it taken off
+     *
+     * @param month Any day of the month
+     * @returns The euros each day spent more, by day of the month, negative when it spent less
+     */
+    func dailyChange(in month: Date) -> [Int: Double] {
+        let added = BudgetMath.dailySpent(entries.values.compactMap(\.current), in: month)
+        let removed = BudgetMath.dailySpent(entries.values.compactMap(\.original), in: month)
+        return added.merging(removed.mapValues { -$0 }, uniquingKeysWith: +)
+    }
 }

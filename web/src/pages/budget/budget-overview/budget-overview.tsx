@@ -1,7 +1,6 @@
 import CategoryIconComponent from 'components/category-icon/category-icon';
 import EmptyStateComponent from 'components/empty-state/empty-state';
 import PageHeaderComponent from 'components/page-header/page-header';
-import RingComponent from 'components/ring/ring';
 import TrackBarComponent from 'components/track-bar/track-bar';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { Maybe, Perhaps } from 'models';
@@ -15,6 +14,7 @@ import { categorySpends, monthlyBudgetFor, summary, toDispatch } from 'modules/b
 import type { MonthFigures } from 'modules/budget/budget-models';
 import budgetService from 'modules/budget/budget-service';
 import { t } from 'modules/language/language-service';
+import BudgetCurveComponent from 'pages/budget/budget-curve/budget-curve';
 import BudgetLimitsComponent from 'pages/budget/budget-limits/budget-limits';
 import BudgetLoadingComponent from 'pages/budget/budget-loading/budget-loading';
 import TrendBadgeComponent from 'pages/budget/budget-trend/budget-trend';
@@ -23,7 +23,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 /**
  * @constant ACCENT
- * @description The ring's colour while there is budget left.
+ * @description The month's line colour while there is budget left.
  */
 const ACCENT = '#56616F';
 
@@ -69,7 +69,7 @@ function historyPath(categoryId: string, month: Date): string {
 
 /**
  * @interface StatTileComponentProps
- * @description Properties of one figure under the ring
+ * @description Properties of one figure under the curve
  */
 interface StatTileComponentProps {
     label: string; /*!< Its label */
@@ -78,7 +78,7 @@ interface StatTileComponentProps {
 
 /**
  * @function StatTileComponent
- * @description One of the three figures under the ring.
+ * @description One of the three figures under the curve.
  *
  * @param {StatTileComponentProps} props The properties of the component
  */
@@ -138,7 +138,8 @@ interface MonthContentComponentProps {
 
 /**
  * @function MonthContentComponent
- * @description A month in the Budget tab: what is left to spend, the spent, days-left and per-day figures, and every
+ * @description A month in the Budget tab: what is left to spend, the month's spending day by day against the month
+ * before, the spent, days-left and per-day figures, and every
  * category against its limit, with, in the current month, each category's change from what it usually spent by the
  * same day.
  *
@@ -161,21 +162,18 @@ function MonthContentComponent(props: MonthContentComponentProps): JSX.Element {
 
     return (
         <div className='mt-6 grid grid-cols-1 gap-5 xl:grid-cols-5'>
-            <section className='card flex flex-col items-center p-6 sm:p-8 xl:col-span-2'>
-                <div className='flex flex-1 items-center'>
-                    <RingComponent progress={hasOperations ? figures.progress : 0} color={isOverBudget ? NEGATIVE : ACCENT}>
-                        <p className={`text-[14px] font-medium ${isOverBudget ? 'text-negative-text' : 'text-ink-secondary'}`}>
-                            {isOverBudget ? t('budget.overspent') : t('budget.leftToSpend')}
-                        </p>
-                        <p className='mt-0.5 text-[40px] font-semibold leading-none tracking-tight tabular-nums'>
-                            {hasOperations ? euro(Math.abs(figures.left)) : '•'}
-                        </p>
-                        <p className='mt-2 text-[14px] text-ink-tertiary'>
-                            {hasOperations ? t('budget.of', { amount: euro(figures.limit) }) : t('budget.noOperations')}
-                        </p>
-                    </RingComponent>
+            <section className='card flex flex-col p-6 sm:p-8 xl:col-span-2'>
+                <p className={`text-[14px] font-medium ${isOverBudget ? 'text-negative-text' : 'text-ink-secondary'}`}>
+                    {isOverBudget ? t('budget.overspent') : t('budget.leftToSpend')}
+                </p>
+                <p className='mt-1 flex flex-wrap items-baseline gap-x-2'>
+                    <span className='text-[40px] font-semibold leading-none tracking-tight tabular-nums'>{hasOperations ? euro(Math.abs(figures.left)) : '•'}</span>
+                    <span className='text-[14px] text-ink-tertiary'>{hasOperations ? t('budget.of', { amount: euro(figures.limit) }) : t('budget.noOperations')}</span>
+                </p>
+                <div className='mt-8 flex flex-1 items-end'>
+                    <BudgetCurveComponent month={month} days={props.figures.days} limit={figures.limit} color={isOverBudget ? NEGATIVE : ACCENT} />
                 </div>
-                <div className={`mt-8 grid w-full gap-2.5 ${isCurrent ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                <div className={`mt-6 grid w-full gap-2.5 ${isCurrent ? 'grid-cols-3' : 'grid-cols-2'}`}>
                     <StatTileComponent label={t('budget.spent')} value={hasOperations ? euro(figures.spent) : '•'} />
                     {isCurrent && <StatTileComponent label={t('budget.daysLeft')} value={hasOperations ? String(figures.daysLeft) : '•'} />}
                     {isCurrent && <StatTileComponent label={t('budget.perDay')} value={hasOperations ? euro(figures.perDay) : '•'} />}

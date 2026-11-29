@@ -42,6 +42,20 @@ struct MonthFigures: Decodable, Equatable {
     var spent: Double /*!< Euros spent */
     var byCategory: [String: Double] /*!< Euros spent per category id */
     var comparison: Comparison? /*!< How it compares with the usual, only for the current month */
+    var days: [Day] /*!< Each day, what it spent and since the 1st, against the month before by the same day */
+
+    /**
+     * @class Day
+     * @description One day of the month against the same day of the month before
+     */
+    struct Day: Decodable, Equatable, Identifiable {
+        var day: Int /*!< The day of the month, from 1 */
+        var spent: Double? /*!< Euros spent that day, nil for a day still to come */
+        var total: Double? /*!< Euros spent from the 1st to that day, nil for a day still to come */
+        var previousTotal: Double /*!< Euros the month before spent from its 1st to the same day, or to its last day when shorter */
+
+        var id: Int { day } /*!< Its place in the month */
+    }
 
     /**
      * @class Comparison

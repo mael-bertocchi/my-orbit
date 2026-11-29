@@ -2,10 +2,11 @@ import SwiftUI
 
 /**
  * @class BudgetView
- * @description The Budget tab: the ring with what is left to spend, the spent, days-left and per-day figures, and every
- * category against its limit, month by month, from the figures the server works out, read again whenever its budget
- * changes. The operations logged on the device that haven't reached the server count too. The current month also shows
- * how each category compares with its usual spending by the same day
+ * @description The Budget tab: what is left to spend, the month's spending day by day against the month before, the
+ * spent, days-left and per-day figures, and every category against its limit, month by month, from the figures the
+ * server works out, read again whenever its budget changes. The operations logged on the device that haven't reached
+ * the server count too. The current month also shows how each category compares with its usual spending by the same
+ * day
  */
 struct BudgetView: View {
     var onOpenCategory: (Category, Date) -> Void = { _, _ in } /*!< Opens a category's operations of a month in History */
@@ -41,16 +42,16 @@ struct BudgetView: View {
                 header
                     .padding(.bottom, 6)
 
-                BudgetRing(
-                    progress: hasOperations ? summary.progress : 0,
-                    caption: isOverBudget ? String(appLocalized: "Overspent") : String(appLocalized: "Left to spend"),
-                    amount: hasOperations ? Formatting.euro(abs(summary.left)) : "•",
-                    subtitle: hasOperations ? String(appLocalized: "of \(Formatting.euro(summary.limit))") : String(appLocalized: "No operations"),
-                    color: isOverBudget ? Theme.negative : Theme.accent
-                )
-                .frame(maxWidth: .infinity)
-                .padding(.top, 18)
-                .padding(.bottom, 6)
+                leftToSpend
+                    .padding(.top, 14)
+
+                if let days {
+                    BudgetCurve(month: month, days: days, limit: summary.limit, color: isOverBudget ? Theme.negative : Theme.accent)
+                        .frame(height: 190)
+                        .padding(16)
+                        .glassCard()
+                        .padding(.top, 14)
+                }
 
                 statCards
                     .padding(.top, 14)
@@ -231,6 +232,53 @@ struct BudgetView: View {
      */
     private var showDispatchNote: Bool {
         hasOperations && toDispatch > 0
+    }
+
+    /**
+     * @method leftToSpend
+     * @description What is left to spend, or how far over the budget the month went, against its budget
+     */
+    private var leftToSpend: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text((isOverBudget ? String(appLocalized: "Overspent") : String(appLocalized: "Left to spend")).uppercased())
+                .font(Theme.font(11))
+                .kerning(0.88)
+                .foregroundStyle(isOverBudget ? Theme.negative : Theme.muted)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(verbatim: hasOperations ? Formatting.euro(abs(summary.left)) : "•")
+                    .font(Theme.font(40, .semibold))
+                    .tracking(-0.8)
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(hasOperations ? String(appLocalized: "of \(Formatting.euro(summary.limit))") : String(appLocalized: "No operations"))
+                    .font(Theme.font(12))
+                    .foregroundStyle(Theme.muted)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /**
+     * @method days
+     * @description Each day of the month against the month before, as the server worked it out, moved by the changes
+     * made on the device that haven't reached it; nil until the figures are read
+     */
+    private var days: [MonthFigures.Day]? {
+        guard let figures = shownFigures, !figures.days.isEmpty else {
+            return nil
+        }
+        let pending = store.pendingOperations
+        let current = pending.dailyChange(in: month)
+        let previous = pending.dailyChange(in: BudgetMath.shiftMonth(month, by: -1))
+        var currentChange = 0.0
+        var previousChange = 0.0
+        return figures.days.map { day in
+            currentChange += current[day.day] ?? 0
+            previousChange += previous[day.day] ?? 0
+            let base = pending.deletesEvery ? MonthFigures.Day(day: day.day, spent: day.spent.map { _ in 0 }, total: day.total.map { _ in 0 }, previousTotal: 0) : day
+            return MonthFigures.Day(day: day.day, spent: base.spent.map { $0 + (current[day.day] ?? 0) }, total: base.total.map { $0 + currentChange }, previousTotal: base.previousTotal + previousChange)
+        }
     }
 
     /**

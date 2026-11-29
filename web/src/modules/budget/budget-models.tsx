@@ -148,6 +148,18 @@ export const SpendingSchema = z.object({
 });
 
 /**
+ * @constant DaySpendSchema
+ * @description Zod schema for one day of a month against the same day of the month before: what it spent that day and
+ * since the 1st, null for a day still to come.
+ */
+export const DaySpendSchema = z.object({
+    day: z.number().int(),
+    spent: z.number().nullable(),
+    total: z.number().nullable(),
+    previousTotal: z.number()
+});
+
+/**
  * @constant MonthFiguresSchema
  * @description Zod schema for what a month spent, and in the current month how it compares with what the past months
  * usually had by the same day.
@@ -160,7 +172,8 @@ export const MonthFiguresSchema = SpendingSchema.extend({
         referenceCount: z.number().int(),
         current: SpendingSchema,
         usual: SpendingSchema
-    }).nullable()
+    }).nullable(),
+    days: z.array(DaySpendSchema)
 });
 
 /**
@@ -270,6 +283,12 @@ export type BudgetDocument = z.infer<typeof BudgetDocumentSchema>;
  * @description A page of operations, with how many match in all.
  */
 export type OperationPage = z.infer<typeof OperationPageSchema>;
+
+/**
+ * @type DaySpend
+ * @description One day of a month against the same day of the month before.
+ */
+export type DaySpend = z.infer<typeof DaySpendSchema>;
 
 /**
  * @type MonthFigures

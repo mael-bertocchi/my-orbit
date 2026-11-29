@@ -163,6 +163,29 @@ enum DemoFigures {
     }
 
     /**
+     * @method days
+     * @description Each day of a month, what it spent that day and since the 1st, against the month before by the same
+     * day, the days still to come left without a figure, as the server works it out
+     *
+     * @param operations The sample operations
+     * @param month Any day of the month
+     * @returns The days, the 1st first
+     */
+    private static func days(_ operations: [Operation], month: Date) -> [MonthFigures.Day] {
+        let current = BudgetMath.dailySpent(operations, in: month)
+        let previous = BudgetMath.dailySpent(operations, in: BudgetMath.shiftMonth(month, by: -1))
+        let lastDay = BudgetMath.isSameMonth(month, .now) ? BudgetMath.calendar.component(.day, from: .now) : BudgetMath.daysIn(month)
+        var total = 0.0
+        var previousTotal = 0.0
+        return (1...BudgetMath.daysIn(month)).map { day in
+            total += current[day] ?? 0
+            previousTotal += previous[day] ?? 0
+            let isGone = day <= lastDay
+            return MonthFigures.Day(day: day, spent: isGone ? current[day] ?? 0 : nil, total: isGone ? total : nil, previousTotal: previousTotal)
+        }
+    }
+
+    /**
      * @method month
      * @description What a month spent
      *
@@ -173,7 +196,7 @@ enum DemoFigures {
     static func month(_ operations: [Operation], month: Date) -> MonthFigures {
         let inMonth = operations.filter { BudgetMath.isSameMonth($0.date, month) }
         let spent = spending(inMonth)
-        return MonthFigures(month: BudgetMath.monthKey(month), operationCount: inMonth.count, spent: spent.spent, byCategory: spent.byCategory, comparison: nil)
+        return MonthFigures(month: BudgetMath.monthKey(month), operationCount: inMonth.count, spent: spent.spent, byCategory: spent.byCategory, comparison: nil, days: days(operations, month: month))
     }
 
     /**

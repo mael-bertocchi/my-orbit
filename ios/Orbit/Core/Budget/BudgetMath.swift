@@ -37,17 +37,6 @@ struct MonthSummary: Equatable {
     var left: Double { limit - spent } /*!< What is left to spend, negative once overspent */
 
     /**
-     * @method progress
-     * @description How much of the budget is spent, between 0 and 1
-     */
-    var progress: Double {
-        guard limit > 0 else {
-            return spent > 0 ? 1 : 0
-        }
-        return min(1, max(0, spent / limit))
-    }
-
-    /**
      * @method perDay
      * @description What is left to spend per remaining day
      */
@@ -184,6 +173,31 @@ enum BudgetMath {
             return max(0, total - today + 1)
         }
         return month < monthStart(now) ? 0 : total
+    }
+
+    /**
+     * @method daysIn
+     * @description How many days a month has
+     *
+     * @param month Any day of the month
+     * @returns Its number of days
+     */
+    static func daysIn(_ month: Date) -> Int {
+        calendar.range(of: .day, in: .month, for: month)?.count ?? 30
+    }
+
+    /**
+     * @method dailySpent
+     * @description What operations spent on each day of a month
+     *
+     * @param operations The operations, those of other months left out
+     * @param month Any day of the month
+     * @returns The euros spent, by day of the month
+     */
+    static func dailySpent(_ operations: [Operation], in month: Date) -> [Int: Double] {
+        operations.filter { isSameMonth($0.date, month) }.reduce(into: [Int: Double]()) { days, operation in
+            days[calendar.component(.day, from: operation.date), default: 0] += operation.euroAmount
+        }
     }
 
     /**

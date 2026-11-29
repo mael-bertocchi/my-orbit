@@ -1,5 +1,6 @@
 import type { Maybe } from 'models';
-import { useEffect, useRef, useState, type JSX, type PointerEvent, type RefObject } from 'react';
+import { useState, type JSX, type PointerEvent } from 'react';
+import { niceStep, useWidth } from 'utils/charts';
 
 /**
  * @constant HEIGHT
@@ -36,12 +37,6 @@ const MUTED = '#86868B';
  * @description The colour of the budget's marks.
  */
 const MARKER = '#1D1D1F';
-
-/**
- * @constant GRID_STEPS
- * @description How many lines the amounts are read against.
- */
-const GRID_STEPS = 4;
 
 /**
  * @constant RADIUS
@@ -92,22 +87,6 @@ interface MonthBarsComponentProps {
 }
 
 /**
- * @function niceStep
- * @description A round step for the amounts' grid: 1, 2 or 5 times a power of ten.
- *
- * @param {number} maximum The highest amount to show.
- *
- * @returns {number} The step between two lines.
- */
-function niceStep(maximum: number): number {
-    const raw = Math.max(1, maximum) / GRID_STEPS;
-    const magnitude = 10 ** Math.floor(Math.log10(raw));
-    const multiple = [1, 2, 5, 10].find((candidate) => candidate * magnitude >= raw) ?? 10;
-
-    return multiple * magnitude;
-}
-
-/**
  * @function barPath
  * @description A bar standing on the baseline, its top corners rounded.
  *
@@ -122,34 +101,6 @@ function barPath(x: number, y: number, width: number, bottom: number): string {
     const radius = Math.min(RADIUS, width / 2, Math.max(0, bottom - y));
 
     return `M${x},${bottom} L${x},${y + radius} Q${x},${y} ${x + radius},${y} L${x + width - radius},${y} Q${x + width},${y} ${x + width},${y + radius} L${x + width},${bottom} Z`;
-}
-
-/**
- * @function useWidth
- * @description The width an element takes, followed as it resizes.
- *
- * @returns {[RefObject<HTMLDivElement | null>, number]} The element's reference and its width.
- */
-function useWidth(): [RefObject<HTMLDivElement | null>, number] {
-    const reference = useRef<HTMLDivElement | null>(null);
-    const [width, setWidth] = useState(0);
-
-    useEffect(() => {
-        const element = reference.current;
-
-        if (element === null) {
-            return;
-        }
-
-        const observer = new ResizeObserver(() => setWidth(element.clientWidth));
-
-        observer.observe(element);
-        setWidth(element.clientWidth);
-
-        return () => observer.disconnect();
-    }, []);
-
-    return [reference, width];
 }
 
 /**
