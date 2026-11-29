@@ -1,4 +1,3 @@
-import AppIconComponent from 'components/app-icon/app-icon';
 import FrameComponent from 'components/frame/frame';
 import { ChevronRight } from 'lucide-react';
 import { useAppAvailability } from 'modules/apps/apps-hooks';
@@ -52,7 +51,7 @@ function today(now: Date): string {
 
 /**
  * @function AppTileComponent
- * @description An app on the home page: its icon, name and purpose, and a glance at it when it has one. While the app
+ * @description An app on the home page: its name and purpose, and a glance at it when it has one. While the app
  * can't be used, the tile is greyed out, out of reach, and says why in place of the glance. On a desktop, the tiles of
  * a row share its height and the glance sits in the middle of the room it is given.
  *
@@ -65,12 +64,9 @@ function AppTileComponent(props: AppTileComponentProps): JSX.Element {
     if (!availability.isAvailable) {
         return (
             <div aria-disabled='true' className='card flex cursor-not-allowed flex-col p-5 sm:p-6 lg:p-7'>
-                <div className='flex items-center gap-3.5 opacity-50 grayscale'>
-                    <AppIconComponent icon={props.app.icon} size={46} />
-                    <div className='min-w-0 flex-1'>
-                        <p className='text-[17px] font-semibold tracking-tight'>{t(props.app.name)}</p>
-                        <p className='text-[13px] text-ink-secondary'>{t(props.app.summary)}</p>
-                    </div>
+                <div className='opacity-50 grayscale'>
+                    <p className='text-[17px] font-semibold tracking-tight'>{t(props.app.name)}</p>
+                    <p className='text-[13px] text-ink-secondary'>{t(props.app.summary)}</p>
                 </div>
                 {availability.reason !== null && <p className='mt-5 border-t border-hairline pt-4 text-[14px] text-ink-secondary lg:flex lg:flex-1 lg:items-center lg:justify-center lg:pt-6'>{t(availability.reason)}</p>}
             </div>
@@ -80,7 +76,6 @@ function AppTileComponent(props: AppTileComponentProps): JSX.Element {
     return (
         <Link to={appPath(props.app)} aria-label={t('home.open', { app: t(props.app.name) })} className='card pressable group flex flex-col p-5 sm:p-6 lg:p-7'>
             <div className='flex items-center gap-3.5'>
-                <AppIconComponent icon={props.app.icon} size={46} />
                 <div className='min-w-0 flex-1'>
                     <p className='text-[17px] font-semibold tracking-tight'>{t(props.app.name)}</p>
                     <p className='text-[13px] text-ink-secondary'>{t(props.app.summary)}</p>
