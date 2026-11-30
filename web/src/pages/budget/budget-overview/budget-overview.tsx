@@ -155,7 +155,7 @@ function MonthContentComponent(props: MonthContentComponentProps): JSX.Element {
     const figures = summary(props.figures.spent, month, budget, now);
     const isOverBudget = hasOperations && figures.left < 0;
     const dispatch = toDispatch(document.categories, budget);
-    const spends = categorySpends(props.figures.byCategory, document.categories, budget).filter((spend) => spend.limit > 0 || spend.spent > 0);
+    const spends = categorySpends(props.figures.byCategory, document.categories, budget);
     const isCurrent = month.getTime() === monthStart(now).getTime();
     const comparison = props.figures.comparison !== null ? compareMonth(document, props.figures.comparison) : null;
     const changes = new Map((comparison !== null && comparison.referenceCount > 0 ? comparison.categories.filter(isNotable) : []).map((entry) => [entry.category.id, entry.change]));
@@ -170,7 +170,7 @@ function MonthContentComponent(props: MonthContentComponentProps): JSX.Element {
                     <span className='text-[40px] font-semibold leading-none tracking-tight tabular-nums'>{hasOperations ? euro(Math.abs(figures.left)) : '•'}</span>
                     <span className='text-[14px] text-ink-tertiary'>{hasOperations ? t('budget.of', { amount: euro(figures.limit) }) : t('budget.noOperations')}</span>
                 </p>
-                <div className='mt-8 flex flex-1 items-end'>
+                <div className='mt-8 flex flex-1 flex-col'>
                     <BudgetCurveComponent month={month} days={props.figures.days} limit={figures.limit} color={isOverBudget ? NEGATIVE : ACCENT} />
                 </div>
                 <div className={`mt-6 grid w-full gap-2.5 ${isCurrent ? 'grid-cols-3' : 'grid-cols-2'}`}>
@@ -195,11 +195,8 @@ function MonthContentComponent(props: MonthContentComponentProps): JSX.Element {
                 )}
 
                 <div className='mt-4'>
-                    {!hasOperations && <EmptyStateComponent message={t('budget.emptyMonth')} />}
-                    {hasOperations && spends.length === 0 && (
-                        <EmptyStateComponent message={t('budget.noSpending')} />
-                    )}
-                    {hasOperations && spends.map((spend) => (
+                    {spends.length === 0 && <EmptyStateComponent message={t('budget.noSpending')} />}
+                    {spends.map((spend) => (
                         <CategoryRowComponent key={spend.category.id} spend={spend} change={changes.has(spend.category.id) ? changes.get(spend.category.id) ?? null : undefined} onOpen={() => navigate(historyPath(spend.category.id, month))} />
                     ))}
                 </div>

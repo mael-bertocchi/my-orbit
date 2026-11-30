@@ -23,14 +23,23 @@ export function niceStep(maximum: number): number {
 }
 
 /**
- * @function useWidth
- * @description The width an element takes, followed as it resizes.
- *
- * @returns {[RefObject<HTMLDivElement | null>, number]} The element's reference and its width.
+ * @interface ElementSize
+ * @description The size an element takes, in pixels.
  */
-export function useWidth(): [RefObject<HTMLDivElement | null>, number] {
+export interface ElementSize {
+    width: number; /*!< Its width */
+    height: number; /*!< Its height */
+}
+
+/**
+ * @function useSize
+ * @description The size an element takes, followed as it resizes.
+ *
+ * @returns {[RefObject<HTMLDivElement | null>, ElementSize]} The element's reference and its size.
+ */
+export function useSize(): [RefObject<HTMLDivElement | null>, ElementSize] {
     const reference = useRef<HTMLDivElement | null>(null);
-    const [width, setWidth] = useState(0);
+    const [size, setSize] = useState<ElementSize>({ width: 0, height: 0 });
 
     useEffect(() => {
         const element = reference.current;
@@ -39,13 +48,18 @@ export function useWidth(): [RefObject<HTMLDivElement | null>, number] {
             return;
         }
 
-        const observer = new ResizeObserver(() => setWidth(element.clientWidth));
+        /**
+         * @function measure
+         * @description Reads the element's size.
+         */
+        const measure = (): void => setSize({ width: element.clientWidth, height: element.clientHeight });
+        const observer = new ResizeObserver(measure);
 
         observer.observe(element);
-        setWidth(element.clientWidth);
+        measure();
 
         return () => observer.disconnect();
     }, []);
 
-    return [reference, width];
+    return [reference, size];
 }

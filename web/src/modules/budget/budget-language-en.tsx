@@ -59,7 +59,6 @@ export const budgetEn = {
     'budget.byCategory': 'By category',
     'budget.editLimits': 'Edit limits',
     'budget.notDispatched': '{amount} of the budget is not dispatched yet',
-    'budget.emptyMonth': 'No operations in this month.',
     'budget.noSpending': 'No spending yet this month. Log an operation and your categories will fill in here.',
 
     'limits.title': 'Edit limits',

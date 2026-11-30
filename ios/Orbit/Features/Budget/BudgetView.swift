@@ -47,7 +47,7 @@ struct BudgetView: View {
 
                 if let days {
                     BudgetCurve(month: month, days: days, limit: summary.limit, color: isOverBudget ? Theme.negative : Theme.accent)
-                        .frame(height: 190)
+                        .frame(height: 240)
                         .padding(16)
                         .glassCard()
                         .padding(.top, 14)
@@ -159,11 +159,10 @@ struct BudgetView: View {
 
     /**
      * @method spends
-     * @description The categories with a limit or some spending, each against its limit
+     * @description Every category, each against its limit, even those with neither a limit nor any spending
      */
     private var spends: [CategorySpend] {
         BudgetMath.categorySpends(byCategory: spending.byCategory, categories: store.categories, budget: monthlyBudget)
-        .filter { $0.limit > 0 || $0.spent > 0 }
     }
 
     /**
@@ -326,8 +325,6 @@ struct BudgetView: View {
                 .tint(Theme.accent)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 12)
-        } else if !hasOperations {
-            EmptyStateCard(message: String(appLocalized: "No operations in this month."))
         } else if spends.isEmpty {
             EmptyStateCard(message: String(appLocalized: "No spending yet this month. Log an operation and your categories will fill in here."))
         } else {

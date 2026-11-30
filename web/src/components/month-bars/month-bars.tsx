@@ -1,6 +1,6 @@
 import type { Maybe } from 'models';
 import { useState, type JSX, type PointerEvent } from 'react';
-import { niceStep, useWidth } from 'utils/charts';
+import { niceStep, useSize } from 'utils/charts';
 
 /**
  * @constant HEIGHT
@@ -135,7 +135,7 @@ function LegendItemComponent(props: LegendItemComponentProps): JSX.Element {
  * @param {MonthBarsComponentProps} props The properties of the component
  */
 function MonthBarsComponent(props: MonthBarsComponentProps): JSX.Element {
-    const [reference, width] = useWidth();
+    const [reference, { width }] = useSize();
     const [hovered, setHovered] = useState<Maybe<number>>(null);
 
     const peak = Math.max(1, props.average ?? 0, ...props.bars.map((bar) => Math.max(bar.value, bar.marker ?? 0)));

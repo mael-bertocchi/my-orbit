@@ -1,4 +1,4 @@
-import { niceStep, useWidth } from 'utils/charts';
+import { niceStep, useSize } from 'utils/charts';
 import type { Maybe } from 'models';
 import { shiftMonth } from 'modules/budget/budget-dates';
 import { dayShort, euro, monthTitle } from 'modules/budget/budget-formatting';
@@ -7,10 +7,10 @@ import { t } from 'modules/language/language-service';
 import { useState, type JSX, type PointerEvent } from 'react';
 
 /**
- * @constant HEIGHT
- * @description The chart's height, in pixels.
+ * @constant MIN_HEIGHT
+ * @description The chart's least height, in pixels; it grows to fill the room its card gives it.
  */
-const HEIGHT = 200;
+const MIN_HEIGHT = 240;
 
 /**
  * @constant PADDING
@@ -171,7 +171,7 @@ interface BudgetCurveComponentProps {
  * @param {BudgetCurveComponentProps} props The properties of the component
  */
 function BudgetCurveComponent(props: BudgetCurveComponentProps): JSX.Element {
-    const [reference, width] = useWidth();
+    const [reference, { width, height }] = useSize();
     const [hovered, setHovered] = useState<Maybe<number>>(null);
 
     const previousMonth = shiftMonth(props.month, -1);
@@ -180,7 +180,7 @@ function BudgetCurveComponent(props: BudgetCurveComponentProps): JSX.Element {
     const step = niceStep(peak);
     const top = step * Math.max(1, Math.ceil((peak * 1.05) / step));
     const plotWidth = Math.max(0, width - PADDING.left - PADDING.right);
-    const plotHeight = HEIGHT - PADDING.top - PADDING.bottom;
+    const plotHeight = Math.max(0, height - PADDING.top - PADDING.bottom);
     const bottom = PADDING.top + plotHeight;
     const grid = Array.from({ length: Math.round(top / step) + 1 }, (_, index) => index * step);
     const lastDay = props.days.length;
@@ -231,10 +231,10 @@ function BudgetCurveComponent(props: BudgetCurveComponentProps): JSX.Element {
     const label = latest !== null ? t('budget.curveLabel', { month: monthTitle(props.month), current: euro(latest.total ?? 0), previous: euro(latest.previousTotal), previousMonth: monthTitle(previousMonth) }) : monthTitle(props.month);
 
     return (
-        <div className='w-full'>
-            <div ref={reference} className='relative w-full touch-pan-y' style={{ height: HEIGHT }} onPointerDown={pick} onPointerMove={pick} onPointerLeave={leave}>
+        <div className='flex w-full flex-1 flex-col'>
+            <div ref={reference} className='relative w-full flex-1 touch-pan-y' style={{ minHeight: MIN_HEIGHT }} onPointerDown={pick} onPointerMove={pick} onPointerLeave={leave}>
                 {width > 0 && (
-                    <svg width={width} height={HEIGHT} role='img' aria-label={label}>
+                    <svg width={width} height={height} role='img' aria-label={label} className='absolute inset-0'>
                         {grid.map((amount) => (
                             <g key={amount}>
                                 <line x1={PADDING.left} x2={width - PADDING.right} y1={y(amount)} y2={y(amount)} stroke={GRID} strokeWidth='1' />
@@ -242,7 +242,7 @@ function BudgetCurveComponent(props: BudgetCurveComponentProps): JSX.Element {
                             </g>
                         ))}
                         {ticks.map((day) => (
-                            <text key={day} x={x(day)} y={HEIGHT - 6} textAnchor='middle' fontSize='11' fill={MUTED}>{day}</text>
+                            <text key={day} x={x(day)} y={height - 6} textAnchor='middle' fontSize='11' fill={MUTED}>{day}</text>
                         ))}
                         {props.limit > 0 && <line x1={PADDING.left} x2={width - PADDING.right} y1={y(props.limit)} y2={y(props.limit)} stroke={MUTED} strokeWidth='1.5' strokeDasharray='4 4' />}
                         {entry !== null && <line x1={x(entry.day)} x2={x(entry.day)} y1={PADDING.top} y2={bottom} stroke={GRID} strokeWidth='1.5' />}

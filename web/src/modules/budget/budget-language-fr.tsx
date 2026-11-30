@@ -61,7 +61,6 @@ export const budgetFr: BudgetMessages = {
     'budget.byCategory': 'Par catégorie',
     'budget.editLimits': 'Modifier les limites',
     'budget.notDispatched': 'Encore {amount} du budget à répartir',
-    'budget.emptyMonth': 'Aucune opération ce mois-ci.',
     'budget.noSpending': 'Aucune dépense ce mois-ci pour l’instant. Ajoutez une opération et vos catégories se rempliront ici.',
 
     'limits.title': 'Modifier les limites',

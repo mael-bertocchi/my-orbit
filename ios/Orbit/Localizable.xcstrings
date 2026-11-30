@@ -924,16 +924,6 @@
         }
       }
     },
-    "No operations in this month." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucune opération ce mois-ci."
-          }
-        }
-      }
-    },
     "No operations match this search." : {
       "localizations" : {
         "fr" : {
