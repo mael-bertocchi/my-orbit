@@ -102,7 +102,7 @@ function HomePage(): JSX.Element {
     const now = new Date();
 
     return (
-        <FrameComponent>
+        <FrameComponent title={t('frame.home')}>
             <div className='animate-rise'>
                 <p className='eyebrow'>{today(now)}</p>
                 <h1 className='mt-1 text-[28px] font-semibold leading-tight tracking-tight sm:text-[34px]'>

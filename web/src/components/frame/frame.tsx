@@ -14,6 +14,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
  */
 interface FrameComponentProps {
     app?: PortalApp; /*!< The app shown, none on the portal's own pages */
+    title?: string; /*!< The page's name in the bar on a phone, on the portal's own pages */
     action?: ReactNode; /*!< The app's main action, beside the menus */
     children: ReactNode; /*!< The page */
 }
@@ -110,7 +111,7 @@ function FrameComponent(props: FrameComponentProps): JSX.Element {
                 <div className='mx-auto grid h-14 max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 sm:px-8'>
                     <Link to={props.app !== undefined ? appPath(props.app) : '/'} className='justify-self-start rounded-lg'>
                         <span className='text-[17px] font-semibold tracking-tight'>
-                            {props.app !== undefined ? t(props.app.name) : 'Orbit'}
+                            {props.app !== undefined ? t(props.app.name) : props.title}
                         </span>
                     </Link>
 

@@ -373,7 +373,7 @@ function AccountPage(): JSX.Element {
     );
 
     return (
-        <FrameComponent>
+        <FrameComponent title={t('account.title')}>
             <div className='animate-rise lg:mx-auto lg:max-w-3xl'>
                 <p className='eyebrow'>{t('account.eyebrow')}</p>
                 <h1 className='mb-8 mt-1 text-[34px] font-semibold leading-tight tracking-tight'>
