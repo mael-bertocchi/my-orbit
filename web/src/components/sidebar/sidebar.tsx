@@ -4,7 +4,7 @@ import type { PortalApp } from 'modules/apps/apps-models';
 import { APPS } from 'modules/apps/apps-registry';
 import { t } from 'modules/language/language-service';
 import { useId, useState, type JSX } from 'react';
-import { Link, NavLink, type NavLinkRenderProps } from 'react-router-dom';
+import { NavLink, type NavLinkRenderProps } from 'react-router-dom';
 
 /**
  * @interface SidebarComponentProps
@@ -37,14 +37,6 @@ function tabClassName({ isActive }: NavLinkRenderProps): string {
  */
 function entryClassName({ isActive }: NavLinkRenderProps): string {
     return `flex items-center gap-3 rounded-xl px-2.5 py-2 text-[15px] font-medium transition ${isActive ? 'bg-white text-ink shadow-control' : 'text-ink-secondary hover:text-ink'}`;
-}
-
-/**
- * @function settingsClassName
- * @description The classes of the settings button, raised on a white disc while the settings are the page shown
- */
-function settingsClassName({ isActive }: NavLinkRenderProps): string {
-    return `flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-fill-strong/70 hover:text-ink ${isActive ? 'bg-white text-ink shadow-control' : 'text-ink-secondary'}`;
 }
 
 /**
@@ -116,23 +108,14 @@ function SidebarAppComponent(props: SidebarAppComponentProps): JSX.Element {
 
 /**
  * @function SidebarComponent
- * @description The portal's navigation on a desktop, along the left edge in place of the bar along the top: the portal's name
- * with the settings button, the home page, then every app, each folding its tabs under it, the one shown unfolded.
+ * @description The portal's navigation on a desktop, along the left edge in place of the bar along the top: the home page,
+ * then every app, each folding its tabs under it, the one shown unfolded, and the settings at the very bottom.
  *
  * @param {SidebarComponentProps} props The properties of the component
  */
 function SidebarComponent(props: SidebarComponentProps): JSX.Element {
     return (
         <aside className='fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col overflow-y-auto border-r border-hairline bg-fill px-3 py-5 lg:flex'>
-            <div className='flex items-center gap-2.5 pb-6 pl-2.5'>
-                <Link to='/' className='flex-1 rounded-lg'>
-                    <span className='text-[17px] font-semibold tracking-tight'>Orbit</span>
-                </Link>
-                <NavLink to='/account' aria-label={t('frame.settings')} className={settingsClassName}>
-                    <Settings size={19} strokeWidth={2.1} />
-                </NavLink>
-            </div>
-
             <nav aria-label={t('frame.apps')} className='flex flex-col'>
                 <NavLink to='/' end className={entryClassName}>
                     <SidebarGlyphComponent icon={House} />
@@ -144,6 +127,13 @@ function SidebarComponent(props: SidebarComponentProps): JSX.Element {
                     <SidebarAppComponent key={app.id} app={app} isShown={props.app?.id === app.id} />
                 ))}
             </nav>
+
+            <div className='mt-auto pt-6'>
+                <NavLink to='/account' className={entryClassName}>
+                    <SidebarGlyphComponent icon={Settings} />
+                    {t('frame.settings')}
+                </NavLink>
+            </div>
         </aside>
     );
 }
