@@ -3,7 +3,7 @@ import {
     BriefcaseMedical,
     CircleDashed,
     Coffee,
-    FileText,
+    Ellipsis,
     Film,
     GraduationCap,
     House,
@@ -34,7 +34,7 @@ const SYMBOL_ICONS: Readonly<Record<string, LucideIcon>> = {
     'film': Film,
     'cross.case': BriefcaseMedical,
     'graduationcap': GraduationCap,
-    'doc.text': FileText,
+    'ellipsis': Ellipsis,
     'wifi': Wifi,
     'circle.dashed': CircleDashed,
     'house': House

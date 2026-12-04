@@ -189,7 +189,7 @@ export const budgetEn = {
     'category.fun': 'Fun',
     'category.selfcare': 'Selfcare',
     'category.school': 'Study',
-    'category.administrative': 'Administrative',
+    'category.administrative': 'Miscellaneous',
     'category.telecom': 'Telecom',
     'category.uncategorized': 'Uncategorized',
 

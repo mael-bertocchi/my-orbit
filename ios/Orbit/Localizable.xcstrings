@@ -1124,12 +1124,12 @@
         }
       }
     },
-    "Administrative" : {
+    "Miscellaneous" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Administratif"
+            "value" : "Divers"
           }
         }
       }

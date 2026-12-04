@@ -288,10 +288,10 @@ enum CategoryPalette {
      */
     static let school: UInt32 = 0xFFD166
     /**
-     * @constant administrative
-     * @description Administrative's tan
+     * @constant miscellaneous
+     * @description Miscellaneous's tan
      */
-    static let administrative: UInt32 = 0xC9A27E
+    static let miscellaneous: UInt32 = 0xC9A27E
     /**
      * @constant telecom
      * @description Telecom's indigo
@@ -350,7 +350,7 @@ extension Category {
         Category(id: "fun", name: "Fun", symbol: "film", colorHex: CategoryPalette.fun, monthlyLimit: 120),
         Category(id: "selfcare", name: "Selfcare", symbol: "cross.case", colorHex: CategoryPalette.selfcare, monthlyLimit: 80),
         Category(id: "school", name: "Study", symbol: "graduationcap", colorHex: CategoryPalette.school, monthlyLimit: 120),
-        Category(id: "administrative", name: "Administrative", symbol: "doc.text", colorHex: CategoryPalette.administrative, monthlyLimit: 50),
+        Category(id: "administrative", name: "Miscellaneous", symbol: "ellipsis", colorHex: CategoryPalette.miscellaneous, monthlyLimit: 50),
         Category(id: "telecom", name: "Telecom", symbol: "wifi", colorHex: CategoryPalette.telecom, monthlyLimit: 60)
     ]
 
@@ -382,7 +382,7 @@ extension Category {
         case "fun": return String(appLocalized: "Fun")
         case "selfcare": return String(appLocalized: "Selfcare")
         case "school": return String(appLocalized: "Study")
-        case "administrative": return String(appLocalized: "Administrative")
+        case "administrative": return String(appLocalized: "Miscellaneous")
         case "telecom": return String(appLocalized: "Telecom")
         case Category.fallback.id: return String(appLocalized: "Uncategorized")
         default: return name
