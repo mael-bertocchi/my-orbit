@@ -289,9 +289,9 @@ enum CategoryPalette {
     static let school: UInt32 = 0xFFD166
     /**
      * @constant miscellaneous
-     * @description Miscellaneous's tan
+     * @description Miscellaneous's slate
      */
-    static let miscellaneous: UInt32 = 0xC9A27E
+    static let miscellaneous: UInt32 = 0x6B7A90
     /**
      * @constant telecom
      * @description Telecom's indigo
@@ -350,8 +350,8 @@ extension Category {
         Category(id: "fun", name: "Fun", symbol: "film", colorHex: CategoryPalette.fun, monthlyLimit: 120),
         Category(id: "selfcare", name: "Selfcare", symbol: "cross.case", colorHex: CategoryPalette.selfcare, monthlyLimit: 80),
         Category(id: "school", name: "Study", symbol: "graduationcap", colorHex: CategoryPalette.school, monthlyLimit: 120),
-        Category(id: "administrative", name: "Miscellaneous", symbol: "ellipsis", colorHex: CategoryPalette.miscellaneous, monthlyLimit: 50),
-        Category(id: "telecom", name: "Telecom", symbol: "wifi", colorHex: CategoryPalette.telecom, monthlyLimit: 60)
+        Category(id: "telecom", name: "Telecom", symbol: "wifi", colorHex: CategoryPalette.telecom, monthlyLimit: 60),
+        Category(id: "administrative", name: "Miscellaneous", symbol: "ellipsis", colorHex: CategoryPalette.miscellaneous, monthlyLimit: 50)
     ]
 
     /**
