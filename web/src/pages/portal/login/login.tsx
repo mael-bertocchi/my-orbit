@@ -19,8 +19,9 @@ type SignInMode = 'signIn' | 'enroll';
 
 /**
  * @function LoginPage
- * @description The portal's door: the logo with the apps turning around it, a sentence on what the portal holds and one
- * button that signs in with a passkey (Face ID or Touch ID on an Apple device), without dwelling on how. While
+ * @description The portal's door: the sun with the apps turning around it, and nothing else to read. Touching the sun
+ * signs in with a passkey (Face ID or Touch ID on an Apple device), without dwelling on how; the sun shows the sign-in
+ * under way and shakes when it fails, the reason written below it. While
  * the server has an enrollment token set, it also offers to create a passkey with it, which is how the first one is made.
  * Once signed in, it goes back to the page asked for.
  *
@@ -34,6 +35,7 @@ function LoginPage(): JSX.Element {
     const [token, setToken] = useState('');
     const [error, setError] = useState<Maybe<string>>(null);
     const [isWorking, setIsWorking] = useState(false);
+    const [failures, setFailures] = useState(0);
 
     useEffect(() => {
         let isCurrent = true;
@@ -51,7 +53,7 @@ function LoginPage(): JSX.Element {
 
     /**
      * @function attempt
-     * @description Runs a passkey request, saying why it failed unless the person dismissed it.
+     * @description Runs a passkey request, saying why it failed and shaking the sun unless the person dismissed it.
      */
     const attempt = async (request: () => Promise<void>): Promise<void> => {
         setIsWorking(true);
@@ -60,8 +62,14 @@ function LoginPage(): JSX.Element {
         try {
             await request();
         } catch (failure: unknown) {
-            setError(failure instanceof PasskeyError && failure.isCancelled ? null : messageOf(failure));
             setIsWorking(false);
+
+            if (failure instanceof PasskeyError && failure.isCancelled) {
+                return;
+            }
+
+            setError(messageOf(failure));
+            setFailures((count: number) => count + 1);
         }
     };
 
@@ -88,6 +96,14 @@ function LoginPage(): JSX.Element {
         setMode(next);
     };
 
+    /**
+     * @function signInWithPasskey
+     * @description Signs in with a passkey, when the sun is touched.
+     */
+    const signInWithPasskey = (): void => {
+        void attempt(signIn);
+    };
+
     if (status === 'signedIn') {
         const from: unknown = location.state !== null && typeof location.state === 'object' && 'from' in location.state ? location.state.from : null;
 
@@ -98,9 +114,8 @@ function LoginPage(): JSX.Element {
         <main className='flex min-h-dvh flex-col items-center justify-center overflow-hidden px-5 py-10'>
             <div className='w-full max-w-[560px] animate-rise text-center'>
                 <div className='-my-[38px] scale-[0.8] sm:my-0 sm:scale-100'>
-                    <OrbitHeroComponent />
+                    <OrbitHeroComponent label={t('signIn.action')} isWorking={isWorking && mode === 'signIn'} failures={failures} onActivate={mode !== 'signIn' ? null : signInWithPasskey} />
                 </div>
-                <h1 className='mt-6 text-[56px] font-semibold leading-none tracking-[-0.035em] sm:text-[84px]'>Orbit</h1>
 
                 {mode !== 'signIn' ? (
                     <form className='mx-auto mt-10 max-w-[380px] text-left' onSubmit={submitToken}>
@@ -118,21 +133,15 @@ function LoginPage(): JSX.Element {
                         </div>
                     </form>
                 ) : (
-                    <div className='flex flex-col items-center'>
-                        <p className='mx-auto mt-5 max-w-[480px] text-balance text-[20px] font-medium leading-snug tracking-tight text-ink-secondary sm:text-[24px]'>{t('signIn.headline')}</p>
-                        <button type='button' className='button-primary mt-9 w-auto rounded-full px-9' disabled={isWorking} onClick={() => void attempt(signIn)}>
-                            {t('signIn.action')}
+                    isEnrollmentOpen && (
+                        <button type='button' className='mt-6 text-[15px] font-medium text-accent hover:text-accent-strong' onClick={() => switchTo('enroll')}>
+                            {t('signIn.setUp')}
                         </button>
-                        {isEnrollmentOpen && (
-                            <button type='button' className='mt-5 text-[15px] font-medium text-accent hover:text-accent-strong' onClick={() => switchTo('enroll')}>
-                                {t('signIn.setUp')}
-                            </button>
-                        )}
-                    </div>
+                    )
                 )}
 
                 <div className='mt-6 flex min-h-6 items-center justify-center'>
-                    {isWorking ? (
+                    {isWorking && mode !== 'signIn' ? (
                         <SpinnerComponent />
                     ) : error !== null && <p className='text-[15px] text-negative-text' role='alert'>{error}</p>}
                 </div>

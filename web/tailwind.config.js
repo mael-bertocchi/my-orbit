@@ -68,11 +68,21 @@ export default {
           from: { transform: 'rotate(0deg)' },
           to: { transform: 'rotate(360deg)' },
         },
+        breathe: {
+          '0%, 100%': { transform: 'scale(1)', opacity: '0.85' },
+          '50%': { transform: 'scale(1.08)', opacity: '1' },
+        },
+        ripple: {
+          from: { transform: 'scale(1)', opacity: '0.55' },
+          to: { transform: 'scale(2.5)', opacity: '0' },
+        },
       },
       animation: {
         shake: 'shake 0.4s ease-in-out',
         rise: 'rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1)',
         orbit: 'orbit 90s linear infinite',
+        breathe: 'breathe 4s ease-in-out infinite',
+        ripple: 'ripple 3.6s cubic-bezier(0.2, 0.6, 0.3, 1) infinite',
       },
     },
   },

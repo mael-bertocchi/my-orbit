@@ -3,8 +3,9 @@ import SwiftUI
 
 /**
  * @class SignInView
- * @description The sign-in screen: the mark with what the budget keeps track of turning around it, a sentence on what
- * Orbit holds and one button opening the Orbit portal in a secure sheet, where the passkey lives
+ * @description The sign-in screen: the sun with what the budget keeps track of turning around it, and nothing else to
+ * read. Touching the sun opens the portal in a secure sheet, where the passkey lives; the sun shows the sign-in under way
+ * and shakes when it fails, the reason written below it
  */
 struct SignInView: View {
     @Environment(ApplicationSession.self) private var session /*!< The session to open */
@@ -13,6 +14,7 @@ struct SignInView: View {
 
     @State private var isSigningIn = false /*!< Whether a sign-in is under way */
     @State private var errorMessage: String? /*!< Why the last sign-in failed, if it did */
+    @State private var failures = 0 /*!< How many sign-ins failed, each new one shaking the sun */
 
     /**
      * @method body
@@ -25,11 +27,7 @@ struct SignInView: View {
             GeometryReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
-                        OrbitHero()
-                            .padding(.bottom, 20)
-                        header
-                            .padding(.bottom, 32)
-                        signInButton
+                        OrbitHero(label: "Sign in", isWorking: isSigningIn, failures: failures, action: signIn)
                         status
                     }
                     .padding(.horizontal, Theme.screenPadding)
@@ -43,60 +41,17 @@ struct SignInView: View {
     }
 
     /**
-     * @method header
-     * @description Orbit's name, large, and what it holds
-     */
-    private var header: some View {
-        VStack(spacing: 14) {
-            Text(verbatim: "Orbit")
-                .font(Theme.font(56, .semibold))
-                .tracking(-1.8)
-                .foregroundStyle(Theme.text)
-            Text("Your spending, your limits and everything that orbits your budget, together in one place.")
-                .font(Theme.font(19, .medium))
-                .foregroundStyle(Theme.muted)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: 340)
-        }
-    }
-
-    /**
-     * @method signInButton
-     * @description The one button, a light capsule that opens the portal's passkey sheet without saying how
-     */
-    private var signInButton: some View {
-        Button {
-            signIn()
-        } label: {
-            Text("Sign in")
-                .font(Theme.font(16, .semibold))
-                .foregroundStyle(Theme.background)
-                .padding(.horizontal, 34)
-                .frame(height: 48)
-                .background(isSigningIn ? Theme.accent : Theme.accent200, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .disabled(isSigningIn)
-    }
-
-    /**
      * @method status
-     * @description The spinner while signing in, or why the last attempt failed
+     * @description Why the last attempt failed, once it is over, in a line kept even while empty so the sun never moves
      */
-    @ViewBuilder
     private var status: some View {
-        if isSigningIn {
-            ProgressView()
-                .tint(Theme.accent)
-                .padding(.top, 18)
-        } else if let errorMessage {
-            Text(errorMessage)
-                .font(Theme.font(13))
-                .foregroundStyle(Theme.negative)
-                .multilineTextAlignment(.center)
-                .padding(.top, 14)
-                .transition(.opacity)
-        }
+        Text(errorMessage ?? " ")
+            .font(Theme.font(13))
+            .foregroundStyle(Theme.negative)
+            .multilineTextAlignment(.center)
+            .padding(.top, 14)
+            .opacity(!isSigningIn && errorMessage != nil ? 1 : 0)
+            .accessibilityHidden(errorMessage == nil)
     }
 
     /**
@@ -129,10 +84,22 @@ struct SignInView: View {
             } catch let error as ASWebAuthenticationSessionError where error.code == .canceledLogin {
                 return
             } catch let error as APIError {
-                withAnimation { errorMessage = error.userMessage }
+                fail(error.userMessage)
             } catch {
-                withAnimation { errorMessage = String(appLocalized: "The sign-in didn't go through. Try again.") }
+                fail(String(appLocalized: "The sign-in didn't go through. Try again."))
             }
         }
+    }
+
+    /**
+     * @method fail
+     * @description Says why the sign-in failed, shaking the sun with the warning pattern
+     *
+     * @param message Why it failed
+     */
+    private func fail(_ message: String) {
+        preferences.warning()
+        failures += 1
+        withAnimation { errorMessage = message }
     }
 }

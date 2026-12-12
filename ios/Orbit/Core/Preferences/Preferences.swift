@@ -58,6 +58,17 @@ final class Preferences {
     }
 
     /**
+     * @method warning
+     * @description The warning pattern, unless the haptics are off
+     */
+    func warning() {
+        guard hapticsEnabled else {
+            return
+        }
+        Haptics.warning()
+    }
+
+    /**
      * @type Keys
      * @description Where each setting is kept in the user defaults
      */

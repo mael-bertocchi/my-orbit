@@ -1,39 +1,66 @@
-import { ChartPie, Globe, MapPin, Repeat, Star, type LucideIcon } from 'lucide-react';
-import type { CSSProperties, JSX } from 'react';
+import type { Maybe } from 'models';
+import { useState, type CSSProperties, type JSX, type PointerEvent } from 'react';
 
 /**
- * @interface Satellite
- * @description A glyph that travels on one of the orbits around the sun.
+ * @interface OrbitHeroComponentProps
+ * @description Orbit hero properties
  */
-interface Satellite {
-    icon: LucideIcon; /*!< The glyph */
-    angle: number; /*!< Where it starts on its orbit, in degrees clockwise from the right */
-    size: number; /*!< The diameter of its disc, in pixels */
+interface OrbitHeroComponentProps {
+    label: string; /*!< What touching the sun does, for assistive technologies */
+    isWorking: boolean; /*!< Whether what the sun started is under way */
+    failures: number; /*!< How many times it failed, each new failure shaking the sun once */
+    onActivate: Maybe<() => void>; /*!< What touching the sun starts, or null when it can't be touched */
 }
 
 /**
- * @interface Orbit
- * @description One circle around the sun and the glyphs that travel on it.
+ * @interface SunComponentProps
+ * @description Sun properties
  */
-interface Orbit {
-    radius: number; /*!< Its radius, in pixels */
+interface SunComponentProps {
+    isInteractive: boolean; /*!< Whether it answers the pointer */
+    isWorking: boolean; /*!< Whether what it started is under way */
+    failures: number; /*!< How many times what it started failed, each new failure shaking it once */
+}
+
+/**
+ * @interface Planet
+ * @description A small sphere travelling on one of the orbits.
+ */
+interface Planet {
+    radius: number; /*!< The radius of its orbit, in pixels */
     seconds: number; /*!< How long one turn takes */
-    isReversed: boolean; /*!< Whether it turns anticlockwise */
-    satellites: readonly Satellite[]; /*!< What travels on it */
+    angle: number; /*!< Where it starts on its orbit, in degrees clockwise from the right */
+    size: number; /*!< Its diameter, in pixels */
+    shading: string; /*!< Its light, brightest toward the sun */
 }
 
 /**
- * @interface SatelliteComponentProps
- * @description Satellite properties
+ * @interface Tilt
+ * @description How far the pointer leans the system, in degrees.
  */
-interface SatelliteComponentProps {
-    orbit: Orbit; /*!< The orbit it travels on */
-    satellite: Satellite; /*!< The disc */
+interface Tilt {
+    x: number; /*!< Around the horizontal axis, opening the orbits when the pointer goes down */
+    y: number; /*!< Around the vertical axis, turning them toward the pointer */
+}
+
+/**
+ * @type HalfName
+ * @description Which half of the orbital plane a layer draws: the far one behind the sun, or the near one in front of it.
+ */
+type HalfName = 'far' | 'near';
+
+/**
+ * @interface SystemComponentProps
+ * @description System properties
+ */
+interface SystemComponentProps {
+    half: HalfName; /*!< The half it draws */
+    isInviting: boolean; /*!< Whether the golden waves that invite a touch spread across the plane */
 }
 
 /**
  * @constant HERO_SIZE
- * @description The side of the square the hero draws in, in pixels, wide enough for the outer orbit and its discs
+ * @description The side of the square the hero draws in, in pixels, wide enough for the outer orbit
  */
 const HERO_SIZE = 380;
 
@@ -45,9 +72,22 @@ const SUN_SIZE = 68;
 
 /**
  * @constant SUN_SHADING
- * @description The sun's light: a warm white at its heart, turning golden toward its edge
+ * @description The sun's light, lit from the top left: a white spot, a warm white body and a golden rim, which make it
+ * read as a sphere
  */
-const SUN_SHADING = 'radial-gradient(circle at 45% 42%, #FFFDF8, #F4E9D3 70%, #E2CFAC)';
+const SUN_SHADING = 'radial-gradient(circle at 36% 30%, #FFFFFF, #FFF8EA 18%, #F4E6C8 55%, #DCC39A 85%, #C9AC7C)';
+
+/**
+ * @constant SUN_DEPTH
+ * @description The shadows that give the sun its volume: its night side inside it and the soft shadow it casts below
+ */
+const SUN_DEPTH = 'inset -7px -9px 16px rgb(176 140 84 / 0.35), 0 14px 26px rgb(67 76 89 / 0.24)';
+
+/**
+ * @constant SUN_GLOW
+ * @description The sun's volume with a golden glow around it, while what it started is under way
+ */
+const SUN_GLOW = `0 0 38px rgb(226 207 172 / 0.95), ${SUN_DEPTH}`;
 
 /**
  * @constant HALO_SIZE
@@ -62,62 +102,116 @@ const HALO_SIZE = 170;
 const HALO_GLOW = 'radial-gradient(circle, rgb(243 230 204 / 0.9), rgb(232 214 180 / 0.45) 35%, transparent 70%)';
 
 /**
- * @constant ORBITS
- * @description The two orbits: the inner one carries the analysis and the recurring operations, the outer one, turning
- * the other way, the smaller things the apps keep track of.
+ * @constant RIPPLE_DELAYS
+ * @description When each of the two golden waves that invite a touch starts spreading from the sun, half a cycle apart
  */
-const ORBITS: readonly Orbit[] = [
-    {
-        radius: 112,
-        seconds: 70,
-        isReversed: false,
-        satellites: [
-            { icon: ChartPie, angle: 60, size: 42 },
-            { icon: Repeat, angle: 220, size: 38 }
-        ]
-    },
-    {
-        radius: 166,
-        seconds: 110,
-        isReversed: true,
-        satellites: [
-            { icon: Star, angle: 10, size: 40 },
-            { icon: MapPin, angle: 140, size: 38 },
-            { icon: Globe, angle: 260, size: 34 }
-        ]
-    }
+const RIPPLE_DELAYS: readonly string[] = ['0s', '1.8s'];
+
+/**
+ * @constant ARC_SIZE
+ * @description The diameter of the golden arc that turns around the sun while what it started is under way, in pixels
+ */
+const ARC_SIZE = SUN_SIZE + 22;
+
+/**
+ * @constant CENTERED
+ * @description The classes that set an element's corner at the centre of its parent, its margins from centred() then
+ * bringing its own centre there, which leaves its transform free for the animations
+ */
+const CENTERED = 'absolute left-1/2 top-1/2';
+
+/**
+ * @constant ORBIT_RADII
+ * @description The radii of the two orbits drawn around the sun, in pixels
+ */
+const ORBIT_RADII: readonly number[] = [116, 172];
+
+/**
+ * @constant INCLINATION
+ * @description How far the orbital plane leans away from the viewer, in degrees
+ */
+const INCLINATION = 76;
+
+/**
+ * @constant ROLL
+ * @description How far the orbital plane is turned on the screen, in degrees, so the orbits climb gently to the right
+ */
+const ROLL = -12;
+
+/**
+ * @constant PLANET_LIFT
+ * @description How far a planet stands toward the viewer once upright, in pixels, so its orbit's line passes behind it
+ * instead of across it
+ */
+const PLANET_LIFT = 12;
+
+/**
+ * @constant UPRIGHT
+ * @description The turn that stands a planet back up out of the orbital plane, undoing the plane's inclination and the
+ * pointer's lean in reverse order, so it faces the viewer, then lifting it in front of its orbit
+ */
+const UPRIGHT = `rotateY(calc(-1 * var(--tilt-y))) rotateX(calc(-${INCLINATION}deg - var(--tilt-x))) translateZ(${PLANET_LIFT}px)`;
+
+/**
+ * @constant MAX_TILT
+ * @description How far the pointer can lean the system at most, in degrees
+ */
+const MAX_TILT: Tilt = { x: 7, y: 10 };
+
+/**
+ * @constant LEVEL
+ * @description The system's lean when the pointer is away
+ */
+const LEVEL: Tilt = { x: 0, y: 0 };
+
+/**
+ * @constant PLANETS
+ * @description The three planets: a slate one close in, a golden one and a small pale one further out
+ */
+const PLANETS: readonly Planet[] = [
+    { radius: 116, seconds: 28, angle: 30, size: 15, shading: 'radial-gradient(circle at 35% 30%, #C3CBD6, #7E8A9A 45%, #434C59)' },
+    { radius: 172, seconds: 48, angle: 150, size: 19, shading: 'radial-gradient(circle at 35% 30%, #FFF9EC, #E8D2A6 50%, #B3925E)' },
+    { radius: 172, seconds: 48, angle: 300, size: 9, shading: 'radial-gradient(circle at 35% 30%, #FFFFFF, #D5DCE5 55%, #98A3B2)' }
 ];
 
 /**
- * @function turning
- * @description The animation that turns an orbit, or keeps one of its discs upright by turning it back as fast the
- * other way
- *
- * @param {Orbit} orbit The orbit
- * @param {boolean} isCounter Whether it is the turn that keeps a disc upright
- * @returns {CSSProperties} The animation's timing and direction
+ * @constant HALF_CLIPS
+ * @description What each layer keeps of the system: the upper half of the hero holds the far side of the orbits, the
+ * lower half their near side
  */
-function turning(orbit: Orbit, isCounter: boolean): CSSProperties {
-    return { animationDuration: `${orbit.seconds}s`, animationDirection: orbit.isReversed !== isCounter ? 'reverse' : 'normal' };
+const HALF_CLIPS: Record<HalfName, string> = {
+    far: 'inset(0 0 50% 0)',
+    near: 'inset(50% 0 0 0)'
+};
+
+/**
+ * @function centred
+ * @description The size and margins that centre a round element on the point its corner is set at
+ *
+ * @param {number} size The element's diameter, in pixels
+ * @returns {CSSProperties} Its size and margins
+ */
+function centred(size: number): CSSProperties {
+    return { width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2 };
 }
 
 /**
- * @function SatelliteComponent
- * @description A disc on an orbit, set at its angle and kept upright while the orbit turns
+ * @function PlanetComponent
+ * @description A planet on its orbit: the orbit turns it around the sun while it turns back as fast and stands up again,
+ * so it always faces the viewer as a sphere, larger as it comes near and passing behind the sun on the far side
  *
- * @param {SatelliteComponentProps} props The properties of the component
- * @returns {JSX.Element} The disc
+ * @param {Planet} props The planet
+ * @returns {JSX.Element} The planet
  */
-function SatelliteComponent(props: SatelliteComponentProps): JSX.Element {
-    const Icon = props.satellite.icon;
-    const size = props.satellite.size;
-    const placement: CSSProperties = { width: size, height: size, marginLeft: -size / 2, marginTop: -size / 2, transform: `rotate(${props.satellite.angle}deg) translateX(${props.orbit.radius}px) rotate(${-props.satellite.angle}deg)` };
+function PlanetComponent(props: Planet): JSX.Element {
+    const turn: CSSProperties = { animationDuration: `${props.seconds}s` };
+    const placement: CSSProperties = { ...centred(props.size), transform: `rotate(${props.angle}deg) translateX(${props.radius}px) rotate(${-props.angle}deg)` };
 
     return (
-        <span className='absolute left-1/2 top-1/2' style={placement}>
-            <span className='flex h-full w-full animate-orbit motion-reduce:animate-none' style={turning(props.orbit, true)}>
-                <span className='flex h-full w-full items-center justify-center rounded-full bg-white text-accent shadow-card'>
-                    <Icon size={size * 0.46} strokeWidth={2} />
+        <span className='absolute inset-0 animate-orbit [transform-style:preserve-3d] motion-reduce:animate-none' style={turn}>
+            <span className={`${CENTERED} [transform-style:preserve-3d]`} style={placement}>
+                <span className='block h-full w-full animate-orbit [animation-direction:reverse] [transform-style:preserve-3d] motion-reduce:animate-none' style={turn}>
+                    <span className='block h-full w-full rounded-full [mask-image:radial-gradient(circle_closest-side,#000_86%,transparent)] transition-transform duration-700 ease-out will-change-transform motion-reduce:transition-none' style={{ backgroundImage: props.shading, transform: UPRIGHT }} />
                 </span>
             </span>
         </span>
@@ -125,25 +219,106 @@ function SatelliteComponent(props: SatelliteComponentProps): JSX.Element {
 }
 
 /**
- * @function OrbitHeroComponent
- * @description The sign-in page's picture: a warm sun in its golden halo, with what the apps keep track of turning
- * around it on two faint orbits, the inner one clockwise and the outer one the other way. Each disc turns back as fast as its
- * orbit so its glyph stays upright. Everything stands still for those who ask for less motion.
+ * @function SystemComponent
+ * @description One half of the orbital plane, seen in perspective: the orbits, the planets and, as an invitation, two
+ * golden waves spreading across the plane from the sun. The far half is drawn behind the sun and the near half in front
+ * of it, which lets the planets pass behind it
  *
+ * @param {SystemComponentProps} props The properties of the component
+ * @returns {JSX.Element} The half
+ */
+function SystemComponent(props: SystemComponentProps): JSX.Element {
+    const plane: CSSProperties = { transform: `rotate(${ROLL}deg) rotateX(calc(${INCLINATION}deg + var(--tilt-x))) rotateY(var(--tilt-y))` };
+
+    return (
+        <div className='pointer-events-none absolute inset-0 [perspective:900px]' style={{ clipPath: HALF_CLIPS[props.half] }} aria-hidden='true'>
+            <div className='absolute inset-0 transition-transform duration-700 ease-out [transform-style:preserve-3d] motion-reduce:transition-none' style={plane}>
+                {ORBIT_RADII.map((radius: number) => <span key={radius} className={`${CENTERED} rounded-full border border-[rgb(86_97_111/0.22)]`} style={centred(radius * 2)} />)}
+                {props.isInviting && RIPPLE_DELAYS.map((delay: string) => <span key={delay} className={`${CENTERED} rounded-full border-2 border-[#E2CFAC] opacity-0 animate-ripple motion-reduce:hidden`} style={{ ...centred(SUN_SIZE), animationDelay: delay }} />)}
+                {PLANETS.map((planet: Planet) => <PlanetComponent key={planet.angle} {...planet} />)}
+            </div>
+        </div>
+    );
+}
+
+/**
+ * @function SunComponent
+ * @description The sun in its golden halo. At rest the halo breathes slowly; hovering brightens the halo and lifts the
+ * sun, pressing sinks it. While what it started is under way, the halo swells and breathes faster, the sun glows and a
+ * golden arc turns around it. For those who ask for less motion, nothing breathes or turns.
+ *
+ * @param {SunComponentProps} props The properties of the component
+ * @returns {JSX.Element} The sun
+ */
+function SunComponent(props: SunComponentProps): JSX.Element {
+    const isInviting = props.isInteractive && !props.isWorking;
+    const haloScale = props.isWorking ? 'scale-125' : isInviting ? 'group-hover:scale-110' : '';
+    const sunScale = props.isWorking ? 'scale-110' : isInviting ? 'group-hover:scale-[1.07] group-active:scale-95' : '';
+
+    return (
+        <span key={props.failures} className={`absolute inset-0 ${props.failures > 0 ? 'animate-shake motion-reduce:animate-none' : ''}`}>
+            <span className={`${CENTERED} transition-transform duration-500 ease-out motion-reduce:transition-none ${haloScale}`} style={centred(HALO_SIZE)}>
+                <span className={`block h-full w-full rounded-full animate-breathe motion-reduce:animate-none ${props.isWorking ? '[animation-duration:1.4s]' : ''}`} style={{ backgroundImage: HALO_GLOW }} />
+            </span>
+            <span className={`${CENTERED} transition-opacity duration-500 ${props.isWorking ? 'opacity-100' : 'opacity-0'}`} style={centred(ARC_SIZE)}>
+                <span className='block h-full w-full animate-spin rounded-full border-[2.5px] border-transparent border-t-[#CDAE73] [animation-duration:1.2s] motion-reduce:animate-none' />
+            </span>
+            <span className={`${CENTERED} rounded-full transition-[transform,box-shadow] duration-300 ease-out motion-reduce:transition-none group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-4 group-focus-visible:ring-offset-canvas ${sunScale}`} style={{ ...centred(SUN_SIZE), backgroundImage: SUN_SHADING, boxShadow: props.isWorking ? SUN_GLOW : SUN_DEPTH }} />
+        </span>
+    );
+}
+
+/**
+ * @function tiltToward
+ * @description How far the system leans toward a mouse over the hero, more the further the mouse is from its centre;
+ * a touch, or a device asking for less motion, leaves it level
+ *
+ * @param {PointerEvent<HTMLDivElement>} event The pointer's move
+ * @returns {Tilt} The lean
+ */
+function tiltToward(event: PointerEvent<HTMLDivElement>): Tilt {
+    if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return LEVEL;
+    }
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const across = Math.max(-1, Math.min(1, (event.clientX - bounds.left) / bounds.width * 2 - 1));
+    const down = Math.max(-1, Math.min(1, (event.clientY - bounds.top) / bounds.height * 2 - 1));
+
+    return { x: -down * MAX_TILT.x, y: across * MAX_TILT.y };
+}
+
+/**
+ * @function OrbitHeroComponent
+ * @description The sign-in page's picture: a small solar system seen in perspective, a warm sun in its golden halo with
+ * three planets turning on two inclined orbits, passing behind the sun and growing as they come near. The system leans
+ * gently toward the mouse. The sun is the page's one button when it can be touched, and it shakes once each time what it
+ * started fails. Everything stands still for those who ask for less motion.
+ *
+ * @param {OrbitHeroComponentProps} props The properties of the component
  * @returns {JSX.Element} The picture
  */
-function OrbitHeroComponent(): JSX.Element {
+function OrbitHeroComponent(props: OrbitHeroComponentProps): JSX.Element {
+    const [tilt, setTilt] = useState<Tilt>(LEVEL);
+    const isInviting = props.onActivate !== null && !props.isWorking;
+    const sun: JSX.Element = <SunComponent isInteractive={props.onActivate !== null} isWorking={props.isWorking} failures={props.failures} />;
+    const lean: Record<'--tilt-x' | '--tilt-y', string> = { '--tilt-x': `${tilt.x}deg`, '--tilt-y': `${tilt.y}deg` };
+    const frame: CSSProperties = { width: HERO_SIZE, height: HERO_SIZE, ...lean };
+
     return (
-        <div className='relative mx-auto' style={{ width: HERO_SIZE, height: HERO_SIZE }} aria-hidden='true'>
-            <div className='absolute inset-[18%] rounded-full bg-[radial-gradient(circle,rgb(86_97_111/0.14),transparent_70%)]' />
-            {ORBITS.map((orbit: Orbit) => (
-                <div key={orbit.radius} className='absolute inset-0 animate-orbit motion-reduce:animate-none' style={turning(orbit, false)}>
-                    <div className='absolute left-1/2 top-1/2 rounded-full border border-[rgb(86_97_111/0.16)]' style={{ width: orbit.radius * 2, height: orbit.radius * 2, marginLeft: -orbit.radius, marginTop: -orbit.radius }} />
-                    {orbit.satellites.map((satellite: Satellite) => <SatelliteComponent key={satellite.angle} orbit={orbit} satellite={satellite} />)}
-                </div>
-            ))}
-            <div className='absolute left-1/2 top-1/2 rounded-full' style={{ width: HALO_SIZE, height: HALO_SIZE, marginLeft: -HALO_SIZE / 2, marginTop: -HALO_SIZE / 2, backgroundImage: HALO_GLOW }} />
-            <div className='absolute left-1/2 top-1/2 rounded-full shadow-[0_12px_22px_rgb(67_76_89/0.22)]' style={{ width: SUN_SIZE, height: SUN_SIZE, marginLeft: -SUN_SIZE / 2, marginTop: -SUN_SIZE / 2, backgroundImage: SUN_SHADING }} />
+        <div className='relative mx-auto' style={frame} onPointerMove={(event) => setTilt(tiltToward(event))} onPointerLeave={() => setTilt(LEVEL)}>
+            <div className='absolute inset-[18%] rounded-full bg-[radial-gradient(circle,rgb(86_97_111/0.14),transparent_70%)]' aria-hidden='true' />
+            <SystemComponent half='far' isInviting={isInviting} />
+            <div className={CENTERED} style={centred(HALO_SIZE)}>
+                {props.onActivate !== null ? (
+                    <button type='button' aria-label={props.label} aria-busy={props.isWorking} disabled={props.isWorking} onClick={props.onActivate} className='group relative block h-full w-full cursor-pointer rounded-full outline-none disabled:cursor-progress'>
+                        {sun}
+                    </button>
+                ) : (
+                    <div className='relative h-full w-full' aria-hidden='true'>{sun}</div>
+                )}
+            </div>
+            <SystemComponent half='near' isInviting={isInviting} />
         </div>
     );
 }
