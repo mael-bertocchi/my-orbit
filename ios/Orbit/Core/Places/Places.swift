@@ -30,7 +30,7 @@ enum PlacesError: UserFacingError {
      */
     var errorDescription: String? {
         switch self {
-        case .denied: return String(appLocalized: "Location access is turned off for Orbit.")
+        case .denied: return String(appLocalized: "Location access is turned off for this app.")
         case .unavailable: return String(appLocalized: "Your position couldn't be found.")
         case .noCity: return String(appLocalized: "No city found where you are.")
         }

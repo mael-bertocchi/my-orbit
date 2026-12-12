@@ -104,8 +104,7 @@ function LauncherComponent(props: LauncherComponentProps): JSX.Element {
     return (
         <div id={props.id} inert={!props.isOpen} className={`fixed inset-0 z-20 overflow-y-auto bg-canvas pt-[calc(3.5rem+env(safe-area-inset-top))] duration-300 ease-out motion-reduce:transition-none ${props.isOpen ? 'visible opacity-100 transition-opacity' : 'invisible opacity-0 transition-[opacity,visibility]'}`}>
             <div className={`mx-auto max-w-5xl px-5 pb-16 pt-8 transition-transform duration-300 ease-out motion-reduce:transition-none sm:px-8 sm:pt-10 ${props.isOpen ? 'scale-100' : 'scale-[0.98]'}`}>
-                <p className='eyebrow'>{t('frame.launcherEyebrow')}</p>
-                <h1 className='mt-1 text-[34px] font-semibold leading-tight tracking-tight'>{t('frame.apps')}</h1>
+                <h1 className='text-[34px] font-semibold leading-tight tracking-tight'>{t('frame.apps')}</h1>
                 <nav ref={grid} aria-label={t('frame.apps')} className='mt-8 grid grid-cols-3 gap-x-3 gap-y-4 sm:grid-cols-4 md:grid-cols-6'>
                     <LauncherTileComponent to='/' name={t('frame.home')} icon={<AppIconComponent icon={House} size={ICON_SIZE} />} isCurrent={pathname === '/'} onPick={props.onClose} />
                     {APPS.map((app) => (

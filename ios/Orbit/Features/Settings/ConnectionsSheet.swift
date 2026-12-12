@@ -59,7 +59,7 @@ struct ConnectionsSheet: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
-            Text("It will lose its access to Orbit at once. To connect it again, you'll authorize it with your passkey.")
+            Text("It will lose its access to your account at once. To connect it again, you'll authorize it with your passkey.")
         }
     }
 

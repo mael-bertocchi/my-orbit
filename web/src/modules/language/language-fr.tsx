@@ -16,7 +16,6 @@ const portalFr: PortalMessages = {
     'portal.loadFailed': 'Impossible de charger cette page',
     'portal.reload': 'Recharger',
 
-    'signIn.headline': 'Votre budget, vos films et séries, et tout ce qui gravite autour de vous, réunis en un seul endroit.',
     'signIn.action': 'Se connecter',
     'signIn.setUp': 'Configurer une clé d’accès',
     'signIn.setUpPrompt': 'Collez le jeton d’enrôlement défini dans l’environnement du serveur, puis créez votre clé d’accès.',
@@ -25,13 +24,13 @@ const portalFr: PortalMessages = {
     'signIn.back': 'Retour',
 
     'connect.title': 'Connecter l’app',
-    'connect.prompt': 'Connectez-vous avec votre clé d’accès pour ouvrir Orbit sur cet iPhone.',
+    'connect.prompt': 'Connectez-vous avec votre clé d’accès pour ouvrir l’app sur cet iPhone.',
     'connect.action': 'Continuer avec une clé d’accès',
     'connect.done': 'Connecté. Vous pouvez revenir à l’app.',
     'connect.invalid': 'Ce lien est incomplet. Recommencez depuis l’app.',
 
     'authorize.title': 'Autoriser {name}',
-    'authorize.prompt': '{name} pourra lire et modifier tout votre compte Orbit, en votre nom. Confirmez avec votre clé d’accès pour le renvoyer vers {host}.',
+    'authorize.prompt': '{name} pourra lire et modifier tout votre compte, en votre nom. Confirmez avec votre clé d’accès pour le renvoyer vers {host}.',
     'authorize.action': 'Autoriser avec une clé d’accès',
     'authorize.deny': 'Refuser',
     'authorize.done': 'Autorisé. Vous pouvez revenir à {name}.',
@@ -39,7 +38,6 @@ const portalFr: PortalMessages = {
 
     'frame.sections': 'Sections',
     'frame.home': 'Accueil',
-    'frame.launcherEyebrow': 'Orbit',
     'frame.apps': 'Applications',
     'frame.settings': 'Réglages',
 
@@ -49,10 +47,9 @@ const portalFr: PortalMessages = {
     'home.welcome': 'Bienvenue',
     'home.open': 'Ouvrir {app}',
 
-    'account.eyebrow': 'Orbit',
     'account.title': 'Compte',
     'account.passkeys': 'Clés d’accès',
-    'account.passkeysNote': 'Chacune de ces clés d’accès ouvre Orbit à elle seule. La dernière ne peut pas être supprimée.',
+    'account.passkeysNote': 'Chacune de ces clés d’accès suffit à elle seule pour vous connecter. La dernière ne peut pas être supprimée.',
     'account.addPasskey': 'Ajouter une clé d’accès',
     'account.passkeyAdded': 'Clé d’accès ajoutée.',
     'account.created': 'Créée le {date}',
@@ -69,7 +66,7 @@ const portalFr: PortalMessages = {
     'account.save': 'Enregistrer',
     'account.removePasskey': 'Supprimer {name}',
     'account.confirmRemove': 'Supprimer cette clé d’accès ?',
-    'account.removeMessage': 'Elle n’ouvrira plus Orbit. Supprimez-la aussi de vos mots de passe.',
+    'account.removeMessage': 'Elle ne vous connectera plus. Supprimez-la aussi de vos mots de passe.',
     'account.removeAction': 'Supprimer',
     'account.connections': 'Applications externes',
     'account.connectionsNote': 'Les applications qui ont accès à votre compte. Vous pouvez leur retirer cet accès à tout moment.',
@@ -77,7 +74,7 @@ const portalFr: PortalMessages = {
     'account.connected': 'Autorisée le {date}',
     'account.revokeConnection': 'Révoquer {name}',
     'account.confirmRevoke': 'Révoquer {name} ?',
-    'account.revokeMessage': 'Elle perdra aussitôt son accès à Orbit. Pour la reconnecter, il faudra l’autoriser avec votre clé d’accès.',
+    'account.revokeMessage': 'Elle perdra aussitôt son accès à votre compte. Pour la reconnecter, il faudra l’autoriser avec votre clé d’accès.',
     'account.revokeAction': 'Révoquer',
     'account.general': 'Général',
     'account.language': 'Langue',
@@ -85,7 +82,7 @@ const portalFr: PortalMessages = {
     'account.session': 'Session',
     'account.signOut': 'Se déconnecter',
     'account.confirmSignOut': 'Se déconnecter ?',
-    'account.signOutMessage': 'Il vous faudra votre clé d’accès pour rouvrir Orbit.',
+    'account.signOutMessage': 'Il vous faudra votre clé d’accès pour vous reconnecter.',
 
     'error.generic': 'Une erreur est survenue.',
     'error.unreachable': 'Impossible de joindre le serveur.',

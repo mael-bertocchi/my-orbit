@@ -375,8 +375,7 @@ function AccountPage(): JSX.Element {
     return (
         <FrameComponent title={t('account.title')}>
             <div className='animate-rise lg:mx-auto lg:max-w-3xl'>
-                <p className='eyebrow'>{t('account.eyebrow')}</p>
-                <h1 className='mb-8 mt-1 text-[34px] font-semibold leading-tight tracking-tight'>
+                <h1 className='mb-8 text-[34px] font-semibold leading-tight tracking-tight'>
                     {t('account.title')}
                 </h1>
 
@@ -422,7 +421,7 @@ function AccountPage(): JSX.Element {
                     <ListRowComponent icon={<IconTileComponent icon={LogOut} color={NEGATIVE} size={30} />} title={t('account.signOut')} destructive onClick={() => setIsConfirmingSignOut(true)} />
                 </ListGroupComponent>
 
-                <p className='mt-10 text-center text-[12px] text-ink-quaternary'>Orbit Web {__APP_VERSION__}</p>
+                <p className='mt-10 text-center text-[12px] text-ink-quaternary'>Version {__APP_VERSION__}</p>
 
                 <SheetComponent open={renaming !== null} title={t('account.renameTitle')} onClose={() => setRenaming(null)} footer={renameFooter}>
                     {renaming !== null && <PasskeyNameFormComponent passkey={renaming} onSave={saveName} />}

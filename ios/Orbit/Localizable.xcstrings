@@ -654,12 +654,12 @@
         }
       }
     },
-    "It will lose its access to Orbit at once. To connect it again, you'll authorize it with your passkey." : {
+    "It will lose its access to your account at once. To connect it again, you'll authorize it with your passkey." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elle perdra aussitôt son accès à Orbit. Pour la reconnecter, il faudra l’autoriser avec votre clé d’accès."
+            "value" : "Elle perdra aussitôt son accès à votre compte. Pour la reconnecter, il faudra l’autoriser avec votre clé d’accès."
           }
         }
       }
@@ -1864,12 +1864,12 @@
         }
       }
     },
-    "Location access is turned off for Orbit." : {
+    "Location access is turned off for this app." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accès à la position est désactivé pour Orbit."
+            "value" : "L’accès à la position est désactivé pour cette app."
           }
         }
       }
@@ -1880,16 +1880,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Impossible de trouver votre position."
-          }
-        }
-      }
-    },
-    "Your spending, your limits and everything that orbits your budget, together in one place." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos dépenses, vos limites et tout ce qui gravite autour de votre budget, réunis en un seul endroit."
           }
         }
       }

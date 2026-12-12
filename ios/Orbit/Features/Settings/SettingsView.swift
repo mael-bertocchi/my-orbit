@@ -183,7 +183,7 @@ struct SettingsView: View {
                 }
                 .glassCard()
 
-                Text(verbatim: "Orbit \(applicationVersion)")
+                Text(verbatim: "Version \(applicationVersion)")
                     .font(Theme.font(11))
                     .foregroundStyle(Theme.faint)
                     .frame(maxWidth: .infinity)

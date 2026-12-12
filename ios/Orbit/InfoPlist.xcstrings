@@ -8,13 +8,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Orbit uses your position, only when you tap Locate, to fill in the city of an operation."
+            "value" : "The app uses your position, only when you tap Locate, to fill in the city of an operation."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Orbit utilise votre position, seulement quand vous touchez Localiser, pour remplir la ville d’une opération."
+            "value" : "L’app utilise votre position, seulement quand vous touchez Localiser, pour remplir la ville d’une opération."
           }
         }
       }

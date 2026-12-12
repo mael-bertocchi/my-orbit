@@ -15,7 +15,6 @@ export const portalEn = {
     'portal.loadFailed': "This page couldn't be loaded",
     'portal.reload': 'Reload',
 
-    'signIn.headline': 'Your budget, your films and series, and everything in your orbit, together in one place.',
     'signIn.action': 'Sign in',
     'signIn.setUp': 'Set up a passkey',
     'signIn.setUpPrompt': "Paste the enrollment token set in the server's environment, then create your passkey.",
@@ -24,13 +23,13 @@ export const portalEn = {
     'signIn.back': 'Back',
 
     'connect.title': 'Connect the app',
-    'connect.prompt': 'Sign in with your passkey to open Orbit on this iPhone.',
+    'connect.prompt': 'Sign in with your passkey to open the app on this iPhone.',
     'connect.action': 'Continue with a passkey',
     'connect.done': 'Signed in. You can go back to the app.',
     'connect.invalid': 'This link is incomplete. Start again from the app.',
 
     'authorize.title': 'Authorize {name}',
-    'authorize.prompt': '{name} will be able to read and change everything in your Orbit account, on your behalf. Confirm with your passkey to send it back to {host}.',
+    'authorize.prompt': '{name} will be able to read and change everything in your account, on your behalf. Confirm with your passkey to send it back to {host}.',
     'authorize.action': 'Authorize with a passkey',
     'authorize.deny': 'Deny',
     'authorize.done': 'Authorized. You can go back to {name}.',
@@ -38,7 +37,6 @@ export const portalEn = {
 
     'frame.sections': 'Sections',
     'frame.home': 'Home',
-    'frame.launcherEyebrow': 'Orbit',
     'frame.apps': 'Apps',
     'frame.settings': 'Settings',
 
@@ -48,10 +46,9 @@ export const portalEn = {
     'home.welcome': 'Welcome',
     'home.open': 'Open {app}',
 
-    'account.eyebrow': 'Orbit',
     'account.title': 'Account',
     'account.passkeys': 'Passkeys',
-    'account.passkeysNote': "Any of these passkeys opens Orbit on its own. The last one can't be removed.",
+    'account.passkeysNote': "Any of these passkeys signs you in on its own. The last one can't be removed.",
     'account.addPasskey': 'Add a passkey',
     'account.passkeyAdded': 'Passkey added.',
     'account.created': 'Created {date}',
@@ -68,7 +65,7 @@ export const portalEn = {
     'account.save': 'Save',
     'account.removePasskey': 'Remove {name}',
     'account.confirmRemove': 'Remove this passkey?',
-    'account.removeMessage': "It won't open Orbit anymore. Delete it from your passwords too.",
+    'account.removeMessage': "It won't sign you in anymore. Delete it from your passwords too.",
     'account.removeAction': 'Remove',
     'account.connections': 'External apps',
     'account.connectionsNote': 'Apps that can access your account. You can revoke their access at any time.',
@@ -76,7 +73,7 @@ export const portalEn = {
     'account.connected': 'Authorized {date}',
     'account.revokeConnection': 'Revoke {name}',
     'account.confirmRevoke': 'Revoke {name}?',
-    'account.revokeMessage': "It will lose its access to Orbit at once. To connect it again, you'll authorize it with your passkey.",
+    'account.revokeMessage': "It will lose its access to your account at once. To connect it again, you'll authorize it with your passkey.",
     'account.revokeAction': 'Revoke',
     'account.general': 'General',
     'account.language': 'Language',
@@ -84,7 +81,7 @@ export const portalEn = {
     'account.session': 'Session',
     'account.signOut': 'Sign out',
     'account.confirmSignOut': 'Sign out?',
-    'account.signOutMessage': "You'll need your passkey to open Orbit again.",
+    'account.signOutMessage': "You'll need your passkey to sign in again.",
 
     'error.generic': 'Something went wrong.',
     'error.unreachable': "Can't reach the server.",
