@@ -1,34 +1,11 @@
 import type { PrismaClient } from 'prisma/generated/prisma/client';
-import type { DaySpend, MonthComparison, MonthTotal, Spending, SpendingHabits } from 'src/modules/budget/figures/figures-math';
-import { compareMonth, dailySpending, latestPlace, monthOf, monthTotals, nameSuggestions, placeSuggestions, shiftMonth, spendingHabits, spendingOf } from 'src/modules/budget/figures/figures-math';
+import { latestPlace, monthOf, nameSuggestions, placeSuggestions } from 'src/modules/budget/figures/figures-math';
 import type { Period, StatisticsFigures } from 'src/modules/budget/figures/figures-statistics';
 import { statisticsOf } from 'src/modules/budget/figures/figures-statistics';
 import type { PlaceReference } from 'src/modules/budget/places/places-models';
 import type { OperationRow } from 'src/modules/budget/places/places-service';
 import { WITH_PLACE } from 'src/modules/budget/places/places-service';
 import type { Maybe } from 'src/shared/models';
-
-/**
- * @interface MonthFigures
- * @description What a month spent, and in the current month how it compares with the usual.
- */
-export interface MonthFigures extends Spending {
-    month: string; /*!< The month, as `YYYY-MM` */
-    today: string; /*!< The owner's day the figures were worked out on, as `YYYY-MM-DD` */
-    operationCount: number; /*!< How many operations it holds */
-    comparison: Maybe<MonthComparison>; /*!< The current month against the usual, null for any other month */
-    days: DaySpend[]; /*!< Each day, what it spent and since the 1st, against the month before by the same day */
-}
-
-/**
- * @interface AnalysisFigures
- * @description What the Analysis tab shows: the last twelve months and the recent habits.
- */
-export interface AnalysisFigures {
-    today: string; /*!< The owner's day the figures were worked out on, as `YYYY-MM-DD` */
-    months: MonthTotal[]; /*!< The last twelve months, the oldest first */
-    habits: SpendingHabits; /*!< The habits of the last ninety days */
-}
 
 /**
  * @interface Suggestions
@@ -50,49 +27,6 @@ export interface Suggestions {
  */
 async function liveRows(prisma: PrismaClient): Promise<OperationRow[]> {
     return await prisma.budgetOperation.findMany({ where: { deletedAt: null }, orderBy: [{ day: 'desc' }, { time: 'desc' }], include: WITH_PLACE });
-}
-
-/**
- * @constant MONEY_COLUMNS
- * @description The only columns the month's figures read: no city, no name, no note.
- */
-const MONEY_COLUMNS = { day: true, amount: true, rateToEuro: true, categoryId: true } as const;
-
-/**
- * @function monthFigures
- * @description Works out what a month spent, in all and per category, and in the current month how it compares with
- * what the past months usually had by the same day. A past month reads only its own operations; the current one reads
- * every earlier month too, since the usual is taken from the latest months that hold operations, whatever the gaps. Each
- * day is set against the same day of the month before, so a past month reads that month too.
- *
- * @param {PrismaClient} prisma The database client.
- * @param {string} month The month, as `YYYY-MM`.
- * @param {string} today The owner's day, as `YYYY-MM-DD`.
- *
- * @returns {Promise<MonthFigures>} The figures.
- */
-export async function monthFigures(prisma: PrismaClient, month: string, today: string): Promise<MonthFigures> {
-    const isCurrent = month === monthOf(today);
-    const days = { gte: isCurrent ? undefined : `${shiftMonth(month, -1)}-01`, lt: `${shiftMonth(month, 1)}-01` };
-    const rows = await prisma.budgetOperation.findMany({ where: { deletedAt: null, day: days }, select: MONEY_COLUMNS });
-    const inMonth = rows.filter((row) => monthOf(row.day) === month);
-
-    return { month, today, operationCount: inMonth.length, ...spendingOf(inMonth), comparison: isCurrent ? compareMonth(rows, today) : null, days: dailySpending(rows, month, today) };
-}
-
-/**
- * @function analysisFigures
- * @description Works out what the Analysis tab shows.
- *
- * @param {PrismaClient} prisma The database client.
- * @param {string} today The owner's day, as `YYYY-MM-DD`.
- *
- * @returns {Promise<AnalysisFigures>} The figures.
- */
-export async function analysisFigures(prisma: PrismaClient, today: string): Promise<AnalysisFigures> {
-    const rows = await liveRows(prisma);
-
-    return { today, months: monthTotals(rows, today), habits: spendingHabits(rows, today) };
 }
 
 /**

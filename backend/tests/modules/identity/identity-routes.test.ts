@@ -488,58 +488,6 @@ describe('passkeys', () => {
     });
 });
 
-describe('connecting the app', () => {
-    /**
-     * @function connect
-     * @description Signs in on the connect page, as the app's browser sheet does, returning the one-time code.
-     */
-    async function connect(app: FastifyInstance, authenticator: SoftwareAuthenticator): Promise<string> {
-        const options = await post(app, '/v1/identity/login/options');
-        const response = await post(app, '/v1/identity/connect', { response: authenticator.get(challengeOf(options)), challenge: pkceChallenge(VERIFIER) });
-
-        expect(response.statusCode).toBe(StatusCodes.OK);
-
-        return response.json<{ data: { code: string } }>().data.code;
-    }
-
-    it('trades the code, once, with the verifier it was asked with', async () => {
-        const { app } = await buildApp();
-        const authenticator = new SoftwareAuthenticator({ origin: ORIGIN });
-
-        await enroll(app, authenticator);
-
-        const code = await connect(app, authenticator);
-        const traded = await post(app, '/v1/identity/connect/token', { code, verifier: VERIFIER });
-
-        expect(traded.statusCode).toBe(StatusCodes.OK);
-        expect(traded.json<{ data: { refreshToken: string } }>().data.refreshToken).toBeTypeOf('string');
-        expect((await post(app, '/v1/identity/connect/token', { code, verifier: VERIFIER })).statusCode).toBe(StatusCodes.UNAUTHORIZED);
-    });
-
-    it('burns the code on a wrong verifier', async () => {
-        const { app } = await buildApp();
-        const authenticator = new SoftwareAuthenticator({ origin: ORIGIN });
-
-        await enroll(app, authenticator);
-
-        const code = await connect(app, authenticator);
-
-        expect((await post(app, '/v1/identity/connect/token', { code, verifier: `${VERIFIER}x` })).statusCode).toBe(StatusCodes.UNAUTHORIZED);
-        expect((await post(app, '/v1/identity/connect/token', { code, verifier: VERIFIER })).statusCode).toBe(StatusCodes.UNAUTHORIZED);
-    });
-
-    it('hands out no code without a valid passkey answer', async () => {
-        const { app } = await buildApp();
-        const stranger = new SoftwareAuthenticator({ origin: ORIGIN });
-
-        await enroll(app, new SoftwareAuthenticator({ origin: ORIGIN }));
-
-        const options = await post(app, '/v1/identity/login/options');
-
-        expect((await post(app, '/v1/identity/connect', { response: stranger.get(challengeOf(options)), challenge: pkceChallenge(VERIFIER) })).statusCode).toBe(StatusCodes.UNAUTHORIZED);
-    });
-});
-
 describe('authorizing an MCP client', () => {
     /**
      * @constant API

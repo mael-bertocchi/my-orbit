@@ -4,9 +4,9 @@
 
 ### A personal portal for one person, on their own server.
 
-One site, opened with a passkey, with two apps inside: **spending**, the daily operations and their statistics, on the web and on the iPhone, and a **watchlist** of films and series, on the web. Claude can read and change both through an MCP connector the owner authorizes.
+One site, opened with a passkey, with two apps inside: **spending**, the daily operations and their statistics, and a **watchlist** of films and series. Claude can read and change both through an MCP connector the owner authorizes.
 
-`Passkeys` &nbsp;•&nbsp; `Web · React` &nbsp;•&nbsp; `iOS 26 · SwiftUI` &nbsp;•&nbsp; `Fastify · PostgreSQL` &nbsp;•&nbsp; `MCP` &nbsp;•&nbsp; `English & French` &nbsp;•&nbsp; `Self-hosted`
+`Passkeys` &nbsp;•&nbsp; `Web · React` &nbsp;•&nbsp; `Fastify · PostgreSQL` &nbsp;•&nbsp; `MCP` &nbsp;•&nbsp; `English & French` &nbsp;•&nbsp; `Self-hosted`
 
 </div>
 
@@ -21,16 +21,15 @@ One site, opened with a passkey, with two apps inside: **spending**, the daily o
 - **Account** • the passkeys, the apps connected through OAuth (such as Claude) with when each was authorized and last used, revoking one at once, the language, signing out.
 - **English and French** • every screen follows the browser's or the device's language, or the one picked in the settings; amounts and dates are written the way that language writes them.
 
-### Spending (web and iOS)
+### Spending
 
 - **Statistics** • for a month, a year or everything, for every category or the ones picked: the total against the period before (by the same day while it runs), the curve of the spending over the period before's, the breakdown by category as a ring, the number of operations, what a day and an operation cost on average, the busiest day, the five costliest operations, the weekdays, the share paid online, and the last twelve months. The server works them out.
 - **Operations list** • operations grouped by day with day totals, a search, and filters by category and by date.
 - **Operations** • amount in any currency, converted to euros at the reference rate of the operation's own day ([Frankfurter](https://frankfurter.dev), ECB data) plus the 1% a bank adds; category, name, note, place, online or not.
 - **Recurring operations** • a rent or a subscription is kept apart, in the settings: every 1, 3, 6 or 12 months from a first day, until an end day if any, paused or not. Each occurrence is logged on its day as a plain operation, which can then be changed on its own.
 - **Trash** • a deleted operation goes to a trash it can be restored from.
-- **Two clients, one budget** • the web page and the iOS app write the same budget entry by entry, so neither overwrites the other. The iOS app keeps working offline and merges its changes when the connection returns.
 
-### The watchlist (web)
+### The watchlist
 
 - **Three statuses** • every film or series is **to watch**, **watching** or **watched**.
 - **To watch** • shelved by genre, by saga (in release order) or as one list, filtered by kind and searched.
@@ -48,26 +47,23 @@ The backend serves an MCP endpoint (`/mcp`). Claude, or any MCP client, register
 | --- | --- |
 | **[Backend](backend/README.md)** | Fastify + PostgreSQL: the passkey identity, the OAuth server for MCP clients, the MCP endpoint, and the data of the budget and the watchlist |
 | **[Web](web/README.md)** | The portal and its two apps, a single React build served by Caddy |
-| **[iOS](ios/README.md)** | Spending on the iPhone, in SwiftUI with Liquid Glass; it signs in through the portal's passkey |
 
 **Backend** • Node 24 · Fastify 5 · TypeScript · Prisma 7 · PostgreSQL · Zod · SimpleWebAuthn · MCP SDK
 **Web** • React 19 · TypeScript · Vite · Tailwind CSS · React Router · SimpleWebAuthn · Caddy
-**iOS** • Swift · SwiftUI · Observation · URLSession, with no third-party dependency
 
 ## Layout
 
 ```
 ├─ backend/    Fastify server, Prisma schema and migrations
 ├─ web/        The portal and its apps
-├─ ios/        The iOS app (Xcode project Orbit.xcodeproj)
 └─ .github/    Checks and deployment to Dokploy
 ```
 
-Each folder's README explains how to run it locally: start with the **[backend](backend/README.md)**, then the **[web](web/README.md)**, then the **[iOS app](ios/README.md)**.
+Each folder's README explains how to run it locally: start with the **[backend](backend/README.md)**, then the **[web](web/README.md)**.
 
 ## Deployment
 
-The backend and the web portal run on Dokploy; the iOS app is installed from Xcode and is not deployed from here.
+The backend and the web portal run on Dokploy.
 
 Each push to `main` runs the workflow of the side it touches ([backend](.github/workflows/backend.yml), [web](.github/workflows/web.yml)): lint, types, tests and build, then a deployment that waits for approval in GitHub. Once approved, it asks Dokploy to deploy that application ([deploy-dokploy](.github/actions/deploy-dokploy/action.yml)) and follows it until it succeeds or fails.
 

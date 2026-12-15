@@ -3,8 +3,7 @@
 These guidelines apply to the entire project.
 
 - The backend and web frontend use TypeScript.
-- The iOS app uses Swift.
-- Apply the same principles to all three codebases unless a language-specific convention requires otherwise.
+- Apply the same principles to both codebases.
 
 ## Documentation comments
 
@@ -60,7 +59,7 @@ export interface User {
 
 - Prefer early returns and guard clauses to reduce nesting.
 - Always use braces for `if` and `else` blocks, even when the block contains only one statement.
-- Write a condition with `!==` (`!=` in Swift) rather than `===` (`==`) whenever that keeps the code about as simple: flip the branches of a ternary or of an `if`/`else`, and use De Morgan's laws for a compound condition. Keep `===` where flipping would mean a heavy change, such as a guard clause, whose early return would otherwise nest the rest of the function.
+- Write a condition with `!==` rather than `===` whenever that keeps the code about as simple: flip the branches of a ternary or of an `if`/`else`, and use De Morgan's laws for a compound condition. Keep `===` where flipping would mean a heavy change, such as a guard clause, whose early return would otherwise nest the rest of the function.
 
 ```typescript
 // Bad

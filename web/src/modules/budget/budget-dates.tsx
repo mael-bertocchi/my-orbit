@@ -173,8 +173,7 @@ export function wholeSeconds(date: Date): Date {
 
 /**
  * @function withTimeOf
- * @description A day at the time of day of another date, the way the app's date picker keeps the time it holds when
- * another day is picked.
+ * @description A day at the time of day of another date, so picking another day keeps the time already picked.
  *
  * @param {Date} day The day.
  * @param {Date} time The date to take the time of day from.

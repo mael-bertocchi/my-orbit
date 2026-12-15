@@ -23,11 +23,6 @@ const portalFr: PortalMessages = {
     'signIn.create': 'Créer une clé d’accès',
     'signIn.back': 'Retour',
 
-    'connect.title': 'Connecter l’app',
-    'connect.prompt': 'Connectez-vous avec votre clé d’accès pour ouvrir l’app sur cet iPhone.',
-    'connect.action': 'Continuer avec une clé d’accès',
-    'connect.done': 'Connecté. Vous pouvez revenir à l’app.',
-    'connect.invalid': 'Ce lien est incomplet. Recommencez depuis l’app.',
 
     'authorize.title': 'Autoriser {name}',
     'authorize.prompt': '{name} pourra lire et modifier tout votre compte, en votre nom. Confirmez avec votre clé d’accès pour le renvoyer vers {host}.',

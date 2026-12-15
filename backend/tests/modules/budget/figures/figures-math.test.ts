@@ -1,4 +1,4 @@
-import { compareMonth, dailySpending, latestPlace, monthTotals, nameSuggestions, shiftDay, shiftMonth, spendingHabits } from 'src/modules/budget/figures/figures-math';
+import { dailySpending, latestPlace, monthTotals, nameSuggestions, shiftDay, shiftMonth } from 'src/modules/budget/figures/figures-math';
 import type { OperationRow } from 'src/modules/budget/places/places-service';
 import { describe, expect, it } from 'vitest';
 
@@ -35,23 +35,6 @@ describe('dates', () => {
     });
 });
 
-describe('compareMonth', () => {
-    it('compares the month so far with the reference months by the same day', () => {
-        const rows = [
-            row({ day: '2026-11-05', amount: 30 }),
-            row({ day: '2026-11-25', amount: 999 }),
-            row({ day: '2026-10-03', amount: 10 }),
-            row({ day: '2026-10-20', amount: 500 }),
-            row({ day: '2026-09-01', amount: 30, categoryId: 'rent' })
-        ];
-        const comparison = compareMonth(rows, '2026-11-10');
-
-        expect(comparison.referenceCount).toBe(2);
-        expect(comparison.current).toEqual({ spent: 30, byCategory: { coffee: 30 } });
-        expect(comparison.usual).toEqual({ spent: 20, byCategory: { coffee: 5, rent: 15 } });
-    });
-});
-
 describe('dailySpending', () => {
     it('sets each day against the same day of the month before and stops at today', () => {
         const rows = [
@@ -79,32 +62,6 @@ describe('monthTotals', () => {
         const totals = monthTotals([row({ day: '2026-09-14', amount: 12, rateToEuro: 0.5 })], '2026-11-02');
 
         expect(totals.map((total) => [total.month, total.spent, total.isCurrent])).toEqual([['2026-09', 6, false], ['2026-10', 0, false], ['2026-11', 0, true]]);
-    });
-});
-
-describe('spendingHabits', () => {
-    it('leaves recurring operations out and keeps the places in person', () => {
-        const rows = [
-            row({ day: '2026-11-09', amount: 20, location: 'Café' }),
-            row({ day: '2026-11-08', amount: 40, isOnline: true }),
-            row({ day: '2026-11-07', amount: 900, recurringId: 'rent' })
-        ];
-        const habits = spendingHabits(rows, '2026-11-10');
-
-        expect(habits.since).toBe('2026-08-13');
-        expect(habits.online).toBe(40);
-        expect(habits.inPerson).toBe(20);
-        expect(habits.places).toEqual([{ place: null, location: 'Café', spent: 20, count: 1 }]);
-    });
-
-    it('counts a place written by hand that names a city as that city', () => {
-        const seoul = { id: 'R2297418', nameEn: 'Seoul', nameFr: 'Séoul', createdAt: new Date(0), updatedAt: new Date(0) };
-        const rows = [
-            row({ day: '2026-11-09', amount: 5, location: 'Séoul', placeId: seoul.id, place: seoul }),
-            row({ day: '2026-11-08', amount: 7, location: 'seoul ' })
-        ];
-
-        expect(spendingHabits(rows, '2026-11-10').places).toEqual([{ place: { id: 'R2297418', nameEn: 'Seoul', nameFr: 'Séoul' }, location: 'Séoul', spent: 12, count: 2 }]);
     });
 });
 

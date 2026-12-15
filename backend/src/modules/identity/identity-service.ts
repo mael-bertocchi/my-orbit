@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from 'node:crypto';
+import { createHash } from 'node:crypto';
 
 import type { PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/server';
 import { generateAuthenticationOptions, generateRegistrationOptions, verifyAuthenticationResponse, verifyRegistrationResponse } from '@simplewebauthn/server';
@@ -281,38 +281,3 @@ export function pkceChallenge(verifier: string): string {
     return createHash('sha256').update(verifier).digest('base64url');
 }
 
-/**
- * @function openConnection
- * @description Hands out a one-time code the app can trade for a session, bound to the PKCE challenge it asked with: only
- * the app holding the matching verifier can trade it, so a code caught on its way back is worthless.
- *
- * @param {IdentityService} identity The identity service.
- * @param {string} challenge The app's PKCE challenge.
- *
- * @returns {string} The code.
- */
-export function openConnection(identity: IdentityService, challenge: string): string {
-    const code = randomBytes(32).toString('base64url');
-
-    identity.connections.set(code, challenge);
-
-    return code;
-}
-
-/**
- * @function closeConnection
- * @description Takes a one-time code back, checking the verifier against the challenge it was handed out for.
- *
- * @param {IdentityService} identity The identity service.
- * @param {string} code The code.
- * @param {string} verifier The app's PKCE verifier.
- *
- * @returns {void} Returns when the code holds; throws 401 otherwise.
- */
-export function closeConnection(identity: IdentityService, code: string, verifier: string): void {
-    const challenge = identity.connections.take(code);
-
-    if (challenge === undefined || challenge !== pkceChallenge(verifier)) {
-        throw new RequestError(StatusCodes.UNAUTHORIZED, 'Invalid or expired code');
-    }
-}

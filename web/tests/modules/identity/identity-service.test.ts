@@ -71,13 +71,6 @@ describe('identityService', () => {
         await expect(identityService.getEnrollmentOptions('token')).rejects.toMatchObject({ status: 403, message: 'Wrong enrollment token, or enrollment is closed.' });
     });
 
-    it('hands the app its code without opening a session here', async () => {
-        answers([200, { data: { code: 'one-time-code' } }]);
-
-        await expect(identityService.connectApplication(ANSWER, 'challenge')).resolves.toBe('one-time-code');
-        expect(identityService.isSignedIn()).toBe(false);
-    });
-
     it('says the last passkey can’t be removed', async () => {
         setTokens(TOKENS);
         answers([409, { message: 'The last passkey can not be removed', data: null }]);

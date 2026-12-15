@@ -22,11 +22,6 @@ export const portalEn = {
     'signIn.create': 'Create a passkey',
     'signIn.back': 'Back',
 
-    'connect.title': 'Connect the app',
-    'connect.prompt': 'Sign in with your passkey to open the app on this iPhone.',
-    'connect.action': 'Continue with a passkey',
-    'connect.done': 'Signed in. You can go back to the app.',
-    'connect.invalid': 'This link is incomplete. Start again from the app.',
 
     'authorize.title': 'Authorize {name}',
     'authorize.prompt': '{name} will be able to read and change everything in your account, on your behalf. Confirm with your passkey to send it back to {host}.',

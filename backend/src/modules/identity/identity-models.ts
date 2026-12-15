@@ -86,37 +86,6 @@ export const LoginSchema = z.object({
 export type LoginBody = z.infer<typeof LoginSchema>;
 
 /**
- * @constant ConnectSchema
- * @description Zod schema for the connect request body: the passkey's signed answer, and the PKCE challenge (the
- * base64url SHA-256 of a secret only the app knows) the one-time code is bound to.
- */
-export const ConnectSchema = z.object({
-    response: AuthenticationResponseSchema,
-    challenge: z.string().regex(/^[A-Za-z0-9_-]{43}$/)
-});
-
-/**
- * @type ConnectBody
- * @description Inferred body type for the connect endpoint.
- */
-export type ConnectBody = z.infer<typeof ConnectSchema>;
-
-/**
- * @constant ConnectTokenSchema
- * @description Zod schema for the connect token request body: the one-time code, and the PKCE verifier it was asked with.
- */
-export const ConnectTokenSchema = z.object({
-    code: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
-    verifier: z.string().regex(/^[A-Za-z0-9._~-]{43,128}$/)
-});
-
-/**
- * @type ConnectTokenBody
- * @description Inferred body type for the connect token endpoint.
- */
-export type ConnectTokenBody = z.infer<typeof ConnectTokenSchema>;
-
-/**
  * @constant EnrollmentOptionsSchema
  * @description Zod schema for the enrollment options request body: the token set in the environment.
  */
@@ -237,26 +206,6 @@ export interface PasskeySummary {
  */
 export interface LoginRequest extends RequestGenericInterface {
     Body: LoginBody; /*!< Validated login body */
-}
-
-/**
- * @interface ConnectRequest
- * @description Fastify request generic for the connect endpoint.
- *
- * @extends RequestGenericInterface
- */
-export interface ConnectRequest extends RequestGenericInterface {
-    Body: ConnectBody; /*!< Validated connect body */
-}
-
-/**
- * @interface ConnectTokenRequest
- * @description Fastify request generic for the connect token endpoint.
- *
- * @extends RequestGenericInterface
- */
-export interface ConnectTokenRequest extends RequestGenericInterface {
-    Body: ConnectTokenBody; /*!< Validated connect token body */
 }
 
 /**

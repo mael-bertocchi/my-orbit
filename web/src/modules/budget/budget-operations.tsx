@@ -6,7 +6,7 @@ import type { Operation, PlaceReference } from 'modules/budget/budget-models';
 
 /**
  * @constant MAX_DIGITS
- * @description How many digits an amount can hold, cents included, like the app's amount field.
+ * @description How many digits an amount can hold, cents included.
  */
 const MAX_DIGITS = 8;
 
@@ -135,7 +135,7 @@ export function amountInputOf(amount: number): string {
  *
  * @param {OperationDraft} draft The editor's content.
  * @param {number} rateToEuro The rate to price it at.
- * @param {string} id The id to keep, or none to mint one in the app's uppercase UUID form.
+ * @param {string} id The id to keep, or none to mint one as an uppercase UUID.
  *
  * @returns {Operation} The operation.
  */

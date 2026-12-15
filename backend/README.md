@@ -5,7 +5,7 @@ The **Fastify + TypeScript** server behind the Orbit portal: it opens the single
 ## Features
 
 - **REST API** • versioned under `/v1`, split into focused modules: the portal's own (identity, health) and one folder per app under `modules/<app>/`, served under `/v1/<app>`. In the database too, every model and table starts with its app (`BudgetOperation` in `budget_operations`; `Identity…` for the portal's own), so apps never fight over a name.
-- **Passkey-only identity** • the single account opens with a passkey (WebAuthn), nothing else: no password, no code, no user table, no registration. The first passkey is created with an enrollment token you set only for that; the iOS app signs in through the portal with a one-time code bound to a PKCE challenge. JWT access + refresh sessions.
+- **Passkey-only identity** • the single account opens with a passkey (WebAuthn), nothing else: no password, no code, no user table, no registration. The first passkey is created with an enrollment token you set only for that. JWT access + refresh sessions.
 - **Entry-by-entry writes** • clients read the budget document at once (`GET /v1/budget/state`: categories, settings, frozen months, and how many operations there are), read the operations a page at a time and the figures worked out from them (`/v1/budget/figures`), and write one entry at a time: an operation, a category, the settings, a frozen month. No route can replace or wipe the whole budget. Each write bumps a revision, so a client can tell whether anything changed since it last read.
 - **Cities** • an operation, or a recurring one, names the city it takes place in by its identity (`placeId`), its OpenStreetMap one when the geocoder gives it, else its position, and comes back with that city named in English and in French (`place`), so each app shows it in the language picked. The server checks every city it is sent: one it suggested lately or stored already, or one it finds again under the name given; any other is refused with `422`. The cities come from [Geoapify](https://www.geoapify.com), a geocoder built on OpenStreetMap, which the server asks itself with its key (`GEOAPIFY_API_KEY`, free up to 3,000 requests a day; without it, cities are unavailable) through `/v1/budget/places`, so Geoapify never learns who asks, and only sees a position rounded to about a kilometre. A place written by hand, by an older app or through Claude, is given the city it names when there is one, and keeps its text otherwise.
 - **A trash for operations** • a deleted operation is kept with the moment it was deleted, out of the budget, and can be restored.
@@ -24,8 +24,6 @@ Node 24 · Fastify 5 · TypeScript · Prisma 7 · PostgreSQL · Zod · SimpleWeb
 | --- | --- | --- |
 | `POST /v1/identity/login/options` | public | A challenge for one of the owner's passkeys to sign |
 | `POST /v1/identity/login` | public | Exchange the passkey's signed `{ response }` for an access/refresh token pair |
-| `POST /v1/identity/connect` | public | For the portal's connect page: exchange a signed `{ response }` and the app's PKCE `{ challenge }` for a one-time `code` |
-| `POST /v1/identity/connect/token` | public | For the app: exchange the `{ code, verifier }` for a token pair, once |
 | `GET /v1/identity/enrollment` | public | Whether a passkey can be created with the enrollment token: one is set and no passkey is stored yet (`{ open }`) |
 | `POST /v1/identity/enrollment/options` | token | A challenge to create a passkey, for whoever holds the enrollment `{ token }` |
 | `POST /v1/identity/enrollment` | token | Store that passkey and sign in with it |
@@ -40,8 +38,6 @@ Node 24 · Fastify 5 · TypeScript · Prisma 7 · PostgreSQL · Zod · SimpleWeb
 | `GET /v1/budget/operations?categories=&from=&to=&query=&queryCategories=&offset=&limit=` | access | A page of the operations matching the filters (trash left out), the latest first, with how many match in all; `limit` from 1 to 100 |
 | `DELETE /v1/budget/operations` | access | Move every operation to the trash, as a reset does |
 | `GET /v1/budget/operations/:operationId` | access | Read one operation; `404` if it is unknown or in the trash |
-| `GET /v1/budget/figures/month?month=` | access | What a month (`YYYY-MM`) spent, in all and per category, and for the current month how it compares with what the last six months usually had by the same day; kept for the iOS builds older than the statistics |
-| `GET /v1/budget/figures/analysis` | access | What each of the last twelve months spent, and the habits of the last 90 days (weekdays, online share, places), recurring operations left out; kept for the iOS builds older than the statistics |
 | `GET /v1/budget/figures/statistics?period=&anchor=&categories=` | access | The statistics of a month (`anchor` as `YYYY-MM`), a year (`YYYY`) or everything (`period` = `month`, `year` or `all`), for the categories picked (ids separated by commas, every category when empty): what it spent in all and per category against the period before by the same day, its evolution step by step, its costliest operations and day, the weekdays and the way of paying (recurring operations left out), and the twelve months up to its end |
 | `GET /v1/budget/figures/suggestions?name=&city=` | access | The names and cities of earlier operations matching what is typed, and the city of the latest operation in person |
 | `POST /v1/budget/operations` | access | Log an operation under the id the client minted; `409` if the id is taken, even in the trash |
@@ -133,8 +129,6 @@ IDENTITY_ENROLLMENT_TOKEN="$(openssl rand -base64 32)"
 ```
 
 While it is set, the portal's sign-in page offers **Set up a passkey**: paste the token, create the passkey, and you are signed in. Enrollment closes by itself once that first passkey is stored, even if the variable stays set; still **remove the variable** and redeploy. New passkeys are then only added from the account settings, signed in. If you ever lose every passkey, empty the `identity_passkeys` table, then set a new token the same way.
-
-**The iOS app** can't use the portal's passkeys directly (that takes the Associated Domains capability, out of reach of a free developer team), so it signs in through the portal: it opens `/connect` in a browser sheet with a PKCE challenge, the page signs in with the passkey and gets a one-time code bound to that challenge (`POST /v1/identity/connect`), and the app trades it with its verifier (`POST /v1/identity/connect/token`). A code lives two minutes, works once, and is useless without the verifier.
 
 The last passkey can't be removed, so the account can't be locked by mistake.
 

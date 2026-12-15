@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import identityController from 'src/modules/identity/identity-controller';
-import type { ConnectRequest, ConnectTokenRequest, EnrollmentOptionsRequest, EnrollmentRequest, LoginRequest, LogoutRequest, PasskeyDeleteRequest, PasskeyRequest, PasskeyUpdateRequest, RefreshRequest } from 'src/modules/identity/identity-models';
-import { ConnectSchema, ConnectTokenSchema, EnrollmentOptionsSchema, EnrollmentSchema, LoginSchema, LogoutSchema, PasskeyParamsSchema, PasskeySchema, PasskeyUpdateSchema, RefreshSchema } from 'src/modules/identity/identity-models';
+import type { EnrollmentOptionsRequest, EnrollmentRequest, LoginRequest, LogoutRequest, PasskeyDeleteRequest, PasskeyRequest, PasskeyUpdateRequest, RefreshRequest } from 'src/modules/identity/identity-models';
+import { EnrollmentOptionsSchema, EnrollmentSchema, LoginSchema, LogoutSchema, PasskeyParamsSchema, PasskeySchema, PasskeyUpdateSchema, RefreshSchema } from 'src/modules/identity/identity-models';
 
 /**
  * @constant SIGN_IN_LIMIT
@@ -25,20 +25,6 @@ export default function (fastify: FastifyInstance): void {
             body: LoginSchema
         }
     }, identityController.login);
-
-    fastify.post<ConnectRequest>('/connect', {
-        config: SIGN_IN_LIMIT,
-        schema: {
-            body: ConnectSchema
-        }
-    }, identityController.connect);
-
-    fastify.post<ConnectTokenRequest>('/connect/token', {
-        config: SIGN_IN_LIMIT,
-        schema: {
-            body: ConnectTokenSchema
-        }
-    }, identityController.connectToken);
 
     fastify.get('/enrollment', identityController.enrollment);
 

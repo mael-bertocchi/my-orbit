@@ -22,7 +22,7 @@ export interface NumberStyle {
  * @constant NUMBER_STYLES
  * @description English groups with commas and puts the symbol first: €1,234.50. French groups with a no-break space,
  * uses a decimal comma and puts the symbol last: 1 234,50 €. The narrow space French typography prefers for thousands
- * vanishes in the app's large figures, so both use the full-width one.
+ * vanishes in large figures, so both use the full-width one.
  */
 const NUMBER_STYLES: Record<Language, NumberStyle> = {
     en: { decimal: '.', grouping: ',', unitSeparator: null },
@@ -43,7 +43,7 @@ interface DateWords {
 
 /**
  * @constant DATE_WORDS
- * @description Month and day names, as the app's date formats write them in each language.
+ * @description Month and day names, as each language writes them.
  */
 const DATE_WORDS: Record<Language, DateWords> = {
     en: {
@@ -119,7 +119,7 @@ function dateWords(): DateWords {
 
 /**
  * @function roundHalfAwayFromZero
- * @description Rounds like Swift's `rounded()`, so a figure lands on the same euro in the app and on the web.
+ * @description Rounds half away from zero, so 0.5 € goes up to 1 € and −0.5 € down to −1 €.
  */
 function roundHalfAwayFromZero(value: number): number {
     return Math.sign(value) * Math.round(Math.abs(value)) || 0;

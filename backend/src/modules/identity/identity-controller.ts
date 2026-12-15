@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { StatusCodes } from 'http-status-codes';
-import type { ConnectRequest, ConnectTokenRequest, EnrollmentOptionsRequest, EnrollmentRequest, LoginRequest, LogoutRequest, PasskeyDeleteRequest, PasskeyRequest, PasskeyUpdateRequest, RefreshRequest } from 'src/modules/identity/identity-models';
-import { addPasskey, closeConnection, listPasskeys, openConnection, passkeyOptions, removePasskey, renamePasskey, signInOptions, verifySignIn } from 'src/modules/identity/identity-service';
+import type { EnrollmentOptionsRequest, EnrollmentRequest, LoginRequest, LogoutRequest, PasskeyDeleteRequest, PasskeyRequest, PasskeyUpdateRequest, RefreshRequest } from 'src/modules/identity/identity-models';
+import { addPasskey, listPasskeys, passkeyOptions, removePasskey, renamePasskey, signInOptions, verifySignIn } from 'src/modules/identity/identity-service';
 import { OWNER_ID } from 'src/plugins/identity';
 import { RequestError } from 'src/shared/models';
 
@@ -51,37 +51,6 @@ async function login(request: FastifyRequest<LoginRequest>, reply: FastifyReply)
     const { identity, prisma } = request.server;
 
     await verifySignIn(prisma, identity, request.body.response);
-
-    const tokens = await identity.issueTokens(OWNER_ID);
-
-    reply.status(StatusCodes.OK).send({ data: tokens });
-}
-
-/**
- * @function connect
- * @description Checks the passkey's signed answer, made on the portal's connect page the app opened, and returns a
- * one-time code for the page to hand back to the app.
- *
- * @returns {Promise<void>} Resolves when the code is sent.
- */
-async function connect(request: FastifyRequest<ConnectRequest>, reply: FastifyReply): Promise<void> {
-    const { identity, prisma } = request.server;
-
-    await verifySignIn(prisma, identity, request.body.response);
-
-    reply.status(StatusCodes.OK).send({ data: { code: openConnection(identity, request.body.challenge) } });
-}
-
-/**
- * @function connectToken
- * @description Trades the app's one-time code, with the PKCE verifier it was asked with, for a fresh access/refresh token pair.
- *
- * @returns {Promise<void>} Resolves when the tokens are sent.
- */
-async function connectToken(request: FastifyRequest<ConnectTokenRequest>, reply: FastifyReply): Promise<void> {
-    const { identity } = request.server;
-
-    closeConnection(identity, request.body.code, request.body.verifier);
 
     const tokens = await identity.issueTokens(OWNER_ID);
 
@@ -226,8 +195,6 @@ function me(request: FastifyRequest, reply: FastifyReply): void {
 export default {
     loginOptions,
     login,
-    connect,
-    connectToken,
     enrollment,
     enrollmentOptions,
     enroll,

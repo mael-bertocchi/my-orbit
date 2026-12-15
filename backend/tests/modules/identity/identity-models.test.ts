@@ -1,4 +1,4 @@
-import { ConnectSchema, ConnectTokenSchema, EnrollmentSchema, LoginSchema, LogoutSchema, PasskeyUpdateSchema, RefreshSchema } from 'src/modules/identity/identity-models';
+import { EnrollmentSchema, LoginSchema, LogoutSchema, PasskeyUpdateSchema, RefreshSchema } from 'src/modules/identity/identity-models';
 import { pkceChallenge } from 'src/modules/identity/identity-service';
 import { describe, expect, it } from 'vitest';
 
@@ -25,25 +25,6 @@ describe('LoginSchema', () => {
 
     it('rejects an answer that isn’t base64url', () => {
         expect(LoginSchema.safeParse({ response: { ...ASSERTION, id: 'not base64url!' } }).success).toBe(false);
-    });
-});
-
-describe('ConnectSchema', () => {
-    it('accepts an answer with a 43-character PKCE challenge', () => {
-        expect(ConnectSchema.safeParse({ response: ASSERTION, challenge: pkceChallenge('verifier') }).success).toBe(true);
-    });
-
-    it('rejects a missing or malformed challenge', () => {
-        expect(ConnectSchema.safeParse({ response: ASSERTION }).success).toBe(false);
-        expect(ConnectSchema.safeParse({ response: ASSERTION, challenge: 'short' }).success).toBe(false);
-    });
-});
-
-describe('ConnectTokenSchema', () => {
-    it('accepts a code with a verifier of 43 to 128 unreserved characters', () => {
-        expect(ConnectTokenSchema.safeParse({ code: pkceChallenge('a'), verifier: 'v'.repeat(43) }).success).toBe(true);
-        expect(ConnectTokenSchema.safeParse({ code: pkceChallenge('a'), verifier: 'v'.repeat(42) }).success).toBe(false);
-        expect(ConnectTokenSchema.safeParse({ code: pkceChallenge('a'), verifier: 'v'.repeat(129) }).success).toBe(false);
     });
 });
 

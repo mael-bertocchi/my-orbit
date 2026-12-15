@@ -1,6 +1,6 @@
 # 🖥️ Orbit • Web
 
-**Orbit, the portal**: a personal space in the browser, light, calm and Apple-like. Open it, sign in with your passkey, and every app is there: the budget, the same as on the iOS app, and the watchlist.
+**Orbit, the portal**: a personal space in the browser, light, calm and Apple-like. Open it, sign in with your passkey, and every app is there: spending and the watchlist.
 
 ## The portal
 
@@ -8,7 +8,6 @@
 - **Home** • a greeting, today's date, and a tile for each app with a glance at it (what is left to spend this month, for the budget; how many titles are left to watch, for the watchlist).
 - **App switcher and account button** • in the bar, on every page. The app switcher fades the page out and shows, in its place, the home page and every app as large icons; Escape or the button again brings the page back. The account button, the owner's initial, opens the account page, where they can also sign out.
 - **Account** • the passkeys that open the portal (add one, remove one, but never the last), the apps authorized with one through `/authorize`, such as Claude, with when each was authorized and last used (revoke one, and it loses its access at once), the language every app speaks, signing out.
-- **Connect** • `/connect` is the page the iOS app opens in a browser sheet to sign in with the passkey; it hands the app a one-time code, never a session.
 - **Authorize** • `/authorize` is the OAuth authorization page MCP clients such as Claude send the owner to: it names the client, and once confirmed with the passkey sends it back with a one-time code bound to its PKCE challenge, never a session.
 
 ## Spending
@@ -78,7 +77,6 @@ The portal is one site and one build. Each app is described by a light **manifes
 3. Add its sentences in `src/modules/<id>/<id>-language-{en,fr}.tsx`, keys prefixed with its id, and combine them in `src/modules/language/language-{en,fr}.tsx`. A key already taken by the portal or another app fails the build.
 4. Give it its module on the backend, under `src/modules/<id>/`, served under `/v1/<id>`, and its Prisma models prefixed with its name (`Gym…` mapped to `gym_…` tables).
 
-The budget math, formatting and currency rules mirror the app's `BudgetMath`, `Formatting` and `Currency`, so every figure lands on the same euro on both.
 
 ## Local Development
 

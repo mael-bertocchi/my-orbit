@@ -4,28 +4,10 @@ import { placeReferenceOf } from 'src/modules/budget/places/places-service';
 import type { Maybe } from 'src/shared/models';
 
 /**
- * @constant REFERENCE_MONTHS
- * @description How many past months "usual" is measured on, at most.
- */
-const REFERENCE_MONTHS = 6;
-
-/**
  * @constant TREND_MONTHS
  * @description How many months the trends cover, the current one included.
  */
 const TREND_MONTHS = 12;
-
-/**
- * @constant HABIT_DAYS
- * @description How many days back the habits are measured on.
- */
-const HABIT_DAYS = 90;
-
-/**
- * @constant TOP_PLACES
- * @description How many places the habits list.
- */
-const TOP_PLACES = 5;
 
 /**
  * @constant WORD_SEPARATORS
@@ -40,16 +22,6 @@ const WORD_SEPARATORS = /[\s'’-]+/u;
 export interface Spending {
     spent: number; /*!< Euros spent */
     byCategory: Record<string, number>; /*!< Euros spent per category id */
-}
-
-/**
- * @interface MonthComparison
- * @description The current month so far against what the reference months usually had by the same day.
- */
-export interface MonthComparison {
-    referenceCount: number; /*!< How many past months "usual" is measured on, 0 without history */
-    current: Spending; /*!< What the current month spent so far */
-    usual: Spending; /*!< What the reference months usually spent by the same day */
 }
 
 /**
@@ -79,29 +51,6 @@ export interface DaySpend {
 export interface WeekdaySpend {
     weekday: number; /*!< The weekday, 0 for Sunday */
     average: number; /*!< Euros spent on such a day, on average */
-}
-
-/**
- * @interface PlaceSpend
- * @description Where money goes, place by place.
- */
-export interface PlaceSpend {
-    place: Maybe<PlaceReference>; /*!< The city, as last chosen, if any */
-    location: Maybe<string>; /*!< The place as last written, for an operation logged before cities were checked */
-    spent: number; /*!< Euros spent there */
-    count: number; /*!< How many operations */
-}
-
-/**
- * @interface SpendingHabits
- * @description How the recent spending is spread, recurring operations left out.
- */
-export interface SpendingHabits {
-    since: string; /*!< The first day measured, as `YYYY-MM-DD` */
-    weekdays: WeekdaySpend[]; /*!< Each weekday, Monday first */
-    online: number; /*!< Euros spent online */
-    inPerson: number; /*!< Euros spent in person */
-    places: PlaceSpend[]; /*!< The places most spent at, the largest first */
 }
 
 /**
@@ -140,14 +89,6 @@ export function shiftDay(day: string, days: number): string {
     date.setUTCDate(date.getUTCDate() + days);
 
     return date.toISOString().slice(0, 10);
-}
-
-/**
- * @function weekdayOf
- * @description The weekday of a day, 0 for Sunday.
- */
-function weekdayOf(day: string): number {
-    return new Date(`${day}T00:00:00.000Z`).getUTCDay();
 }
 
 /**
@@ -231,27 +172,6 @@ export function spendingOf(rows: readonly Pick<OperationRow, 'amount' | 'rateToE
 }
 
 /**
- * @function compareMonth
- * @description The current month so far against the same point of the reference months, the latest six past months
- * holding operations: by today's day of the month, or by their last day when they are shorter. Comparing at the same
- * day keeps a rent paid on the 1st, or a month only half gone, from reading as a rise or a fall.
- *
- * @param {readonly OperationRow[]} rows Every operation in the budget.
- * @param {string} today The owner's day, as `YYYY-MM-DD`.
- *
- * @returns {MonthComparison} The comparison.
- */
-export function compareMonth(rows: readonly Pick<OperationRow, 'day' | 'amount' | 'rateToEuro' | 'categoryId'>[], today: string): MonthComparison {
-    const month = monthOf(today);
-    const byToday = dayOfMonth(today);
-    const references = new Set([...new Set(rows.map((row) => monthOf(row.day)).filter((key) => key < month))].sort().reverse().slice(0, REFERENCE_MONTHS));
-    const current = rows.filter((row) => monthOf(row.day) === month && dayOfMonth(row.day) <= byToday);
-    const past = rows.filter((row) => references.has(monthOf(row.day)) && dayOfMonth(row.day) <= byToday);
-
-    return { referenceCount: references.size, current: spendingOf(current), usual: spendingOf(past, Math.max(1, references.size)) };
-}
-
-/**
  * @function monthTotals
  * @description What each of the last twelve months spent, in all and per category, the oldest first. The months before
  * the first operation are left out.
@@ -272,70 +192,6 @@ export function monthTotals(rows: readonly Pick<OperationRow, 'day' | 'amount' |
     }
 
     return totals;
-}
-
-/**
- * @function placeKeys
- * @description What tells one place from another: its city, else the place as written, accents and case aside. A place
- * written by hand that names one of the cities, in either language, counts as that city. Empty when the operation names
- * no place.
- *
- * @param {readonly OperationRow[]} rows The operations measured.
- *
- * @returns {(row: OperationRow) => string} The key of an operation's place.
- */
-function placeKeys(rows: readonly OperationRow[]): (row: OperationRow) => string {
-    const cities = new Map<string, string>();
-
-    for (const row of rows) {
-        if (row.place !== null) {
-            cities.set(foldText(row.place.nameEn), row.place.id);
-            cities.set(foldText(row.place.nameFr), row.place.id);
-        }
-    }
-
-    return (row) => row.placeId ?? (row.location !== null ? cities.get(foldText(row.location)) ?? foldText(row.location) : '');
-}
-
-/**
- * @function spendingHabits
- * @description How the last ninety days were spent, recurring operations left out: what each weekday costs on average,
- * the share paid online, and the places most spent at, each named as last written.
- *
- * @param {readonly OperationRow[]} rows Every operation in the budget.
- * @param {string} today The owner's day, as `YYYY-MM-DD`.
- *
- * @returns {SpendingHabits} The habits.
- */
-export function spendingHabits(rows: readonly OperationRow[], today: string): SpendingHabits {
-    const since = shiftDay(today, 1 - HABIT_DAYS);
-    const operations = rows.filter((row) => row.recurringId === null && row.day >= since && row.day <= today).sort((left, right) => `${left.day} ${left.time}`.localeCompare(`${right.day} ${right.time}`));
-    const totals = Array.from({ length: 7 }, () => 0);
-    const counts = Array.from({ length: 7 }, () => 0);
-    const places = new Map<string, PlaceSpend>();
-    const placeKeyOf = placeKeys(operations);
-
-    for (let day = since; day <= today; day = shiftDay(day, 1)) {
-        counts[weekdayOf(day)] = (counts[weekdayOf(day)] ?? 0) + 1;
-    }
-
-    for (const row of operations) {
-        const key = placeKeyOf(row);
-
-        totals[weekdayOf(row.day)] = (totals[weekdayOf(row.day)] ?? 0) + euroAmount(row);
-
-        if (!row.isOnline && key !== '') {
-            const known = places.get(key);
-
-            places.set(key, { place: placeReferenceOf(row.place) ?? known?.place ?? null, location: row.location, spent: (known?.spent ?? 0) + euroAmount(row), count: (known?.count ?? 0) + 1 });
-        }
-    }
-
-    const weekdays = [1, 2, 3, 4, 5, 6, 0].map((weekday) => ({ weekday, average: (totals[weekday] ?? 0) / Math.max(1, counts[weekday] ?? 0) }));
-    const online = operations.filter((row) => row.isOnline).reduce((total, row) => total + euroAmount(row), 0);
-    const inPerson = operations.filter((row) => !row.isOnline).reduce((total, row) => total + euroAmount(row), 0);
-
-    return { since, weekdays, online, inPerson, places: [...places.values()].sort((left, right) => right.spent - left.spent).slice(0, TOP_PLACES) };
 }
 
 /**

@@ -21,12 +21,6 @@ export const OWNER_ID = 'owner';
 const CHALLENGE_LIFETIME = 5 * 60 * 1000;
 
 /**
- * @constant CONNECTION_LIFETIME
- * @description How long the app has to trade the one-time code the portal hands it for a session.
- */
-const CONNECTION_LIFETIME = 2 * 60 * 1000;
-
-/**
  * @type ChallengePurpose
  * @description What a challenge was handed out for: signing in with a passkey, or creating one.
  */
@@ -80,7 +74,6 @@ export interface IdentityService {
     relyingParty: RelyingParty; /*!< Who the passkeys belong to */
     ownerName: string; /*!< The owner's name, as their passkeys and the portal show it */
     challenges: ExpiringCache<ChallengePurpose>; /*!< The challenges handed out and not signed yet */
-    connections: ExpiringCache<string>; /*!< The app's one-time codes, each with the PKCE challenge it was asked with */
     isEnrollmentToken: (token: string) => boolean; /*!< Constant-time check of the optional enrollment token */
     issueTokens: (userId: string, clientName?: Perhaps<string>) => Promise<IdentityTokens>; /*!< Creates a refresh session, for a client the owner just authorized when it is named, and returns a token pair */
     rotateTokens: (refreshToken: string) => Promise<IdentityTokens>; /*!< Validates and rotates a refresh token into a new pair */
@@ -202,8 +195,6 @@ export default fp(async function (fastify: FastifyInstance): Promise<void> {
         ownerName: fastify.variables.IDENTITY_OWNER_NAME,
 
         challenges: new ExpiringCache<ChallengePurpose>(CHALLENGE_LIFETIME, ONE_TIME_CAPACITY),
-
-        connections: new ExpiringCache<string>(CONNECTION_LIFETIME, ONE_TIME_CAPACITY),
 
         /**
          * @method isEnrollmentToken

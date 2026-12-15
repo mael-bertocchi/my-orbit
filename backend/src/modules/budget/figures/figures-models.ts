@@ -3,14 +3,6 @@ import { PERIODS } from 'src/modules/budget/figures/figures-statistics';
 import { z } from 'zod';
 
 /**
- * @constant MonthQuerySchema
- * @description Zod schema for the month the figures are about, as `YYYY-MM`.
- */
-export const MonthQuerySchema = z.object({
-    month: z.string().regex(/^\d{4}-\d{2}$/)
-});
-
-/**
  * @constant SuggestionsQuerySchema
  * @description Zod schema for what is typed in the operation editor: a name and a city, each optional.
  */
@@ -29,16 +21,6 @@ export const StatisticsQuerySchema = z.object({
     anchor: z.string().regex(/^\d{4}(-\d{2})?$/).optional(),
     categories: z.string().max(2000).default('')
 });
-
-/**
- * @interface MonthFiguresRequest
- * @description Fastify request generic for the figures of a month.
- *
- * @extends RequestGenericInterface
- */
-export interface MonthFiguresRequest extends RequestGenericInterface {
-    Querystring: z.infer<typeof MonthQuerySchema>; /*!< The month */
-}
 
 /**
  * @interface SuggestionsRequest

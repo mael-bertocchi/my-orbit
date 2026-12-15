@@ -224,7 +224,7 @@ function OperationFormComponent(props: OperationFormComponentProps): JSX.Element
 
     /**
      * @function settle
-     * @description Dates the operation, at the latest now: like the app's picker, the future is out of reach.
+     * @description Dates the operation, at the latest now: the future is out of reach.
      */
     const settle = (picked: Date): void => {
         setDate(picked.getTime() > now.getTime() ? now : picked);

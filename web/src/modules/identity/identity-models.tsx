@@ -43,14 +43,6 @@ export const EnrollmentSchema = z.object({
 });
 
 /**
- * @constant ConnectionSchema
- * @description Zod schema for the one-time code the connect page hands back to the app.
- */
-export const ConnectionSchema = z.object({
-    code: z.string()
-});
-
-/**
  * @constant OAuthClientSchema
  * @description Zod schema for who an MCP client asking to be authorized is: its name, and the host it waits on.
  */

@@ -1,6 +1,6 @@
 import type { Maybe } from 'models';
 import type { Account, ClientAuthorization, ClientConnection, OAuthClient, Passkey } from 'modules/identity/identity-models';
-import { AccountSchema, AuthorizationSchema, ClientConnectionSchema, ConnectionSchema, CreationOptionsSchema, EnrollmentSchema, IdentityTokensSchema, OAuthClientSchema, PasskeySchema, RequestOptionsSchema } from 'modules/identity/identity-models';
+import { AccountSchema, AuthorizationSchema, ClientConnectionSchema, CreationOptionsSchema, EnrollmentSchema, IdentityTokensSchema, OAuthClientSchema, PasskeySchema, RequestOptionsSchema } from 'modules/identity/identity-models';
 import type { AuthenticationResponseJSON, PublicKeyCredentialCreationOptionsJSON, PublicKeyCredentialRequestOptionsJSON, RegistrationResponseJSON } from 'modules/identity/identity-passkeys';
 import { t } from 'modules/language/language-service';
 import { endSession, fetchPublic, fetchWithAuthentication, rewording } from 'utils/request';
@@ -36,21 +36,6 @@ async function getLoginOptions(): Promise<PublicKeyCredentialRequestOptionsJSON>
  */
 async function loginUser(answer: AuthenticationResponseJSON): Promise<void> {
     setTokens(await fetchPublic('/v1/identity/login', { method: 'POST', body: JSON.stringify({ response: answer }) }, IdentityTokensSchema).catch(rewording(401, t('error.passkeyRefused'))));
-}
-
-/**
- * @function connectApplication
- * @description Trades a passkey's signed answer for a one-time code the iOS app can redeem, bound to the app's PKCE
- * challenge. It opens no session on this page.
- *
- * @param {AuthenticationResponseJSON} answer The signed answer
- * @param {string} challenge The app's PKCE challenge
- * @returns {Promise<string>} The code
- */
-async function connectApplication(answer: AuthenticationResponseJSON, challenge: string): Promise<string> {
-    const { code } = await fetchPublic('/v1/identity/connect', { method: 'POST', body: JSON.stringify({ response: answer, challenge }) }, ConnectionSchema).catch(rewording(401, t('error.passkeyRefused')));
-
-    return code;
 }
 
 /**
@@ -219,7 +204,6 @@ export default {
     isSignedIn,
     getLoginOptions,
     loginUser,
-    connectApplication,
     describeClient,
     authorizeClient,
     isEnrollmentOpen,

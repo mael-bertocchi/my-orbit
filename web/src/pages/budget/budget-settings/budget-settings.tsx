@@ -46,7 +46,7 @@ function BudgetSettingsComponent(): JSX.Element {
 
     /**
      * @function reset
-     * @description Deletes every operation and puts the budget back to its defaults, as the app's Reset does.
+     * @description Deletes every operation and puts the budget back to its defaults.
      */
     const reset = (): void => {
         store.apply(() => ({

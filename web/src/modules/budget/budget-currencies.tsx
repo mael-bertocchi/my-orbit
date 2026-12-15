@@ -18,7 +18,7 @@ export const EURO: Currency = { code: 'EUR', symbol: '€', name: 'Euro' };
 
 /**
  * @constant CURRENCIES
- * @description The currencies the app offers, in the app's order.
+ * @description The currencies offered, in the order shown.
  */
 export const CURRENCIES: readonly Currency[] = [
     EURO,
