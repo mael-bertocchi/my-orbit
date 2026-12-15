@@ -267,6 +267,16 @@
         }
       }
     },
+    "By category, over the period." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par catégorie, sur la période."
+          }
+        }
+      }
+    },
     "Can't reach the server." : {
       "localizations" : {
         "fr" : {
@@ -1287,6 +1297,16 @@
         }
       }
     },
+    "The five costliest operations." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les cinq opérations les plus chères."
+          }
+        }
+      }
+    },
     "The last twelve months." : {
       "localizations" : {
         "fr" : {
@@ -1303,6 +1323,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les opérations vont dans la corbeille, d’où vous pourrez les restaurer."
+          }
+        }
+      }
+    },
+    "The period in four figures." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La période en quatre chiffres."
           }
         }
       }

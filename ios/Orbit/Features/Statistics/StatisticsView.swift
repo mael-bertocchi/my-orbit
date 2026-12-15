@@ -200,17 +200,23 @@ struct StatisticsView: View {
 
         SectionLabel(String(appLocalized: "Breakdown"))
             .padding(.top, 26)
+        SectionNote(text: String(appLocalized: "By category, over the period."))
+            .padding(.top, 4)
             .padding(.bottom, 10)
         BreakdownCard(shares: shares(total), spent: total.spent, onSelect: { openCategory($0, figures) })
 
         SectionLabel(String(appLocalized: "At a glance"))
             .padding(.top, 26)
+        SectionNote(text: String(appLocalized: "The period in four figures."))
+            .padding(.top, 4)
             .padding(.bottom, 10)
         GlanceCard(figures: figures, spent: total.spent, previousName: previousName(figures))
 
         if !figures.largest.isEmpty {
             SectionLabel(String(appLocalized: "Largest expenses"))
                 .padding(.top, 26)
+            SectionNote(text: String(appLocalized: "The five costliest operations."))
+                .padding(.top, 4)
                 .padding(.bottom, 10)
             LargestCard(operations: figures.largest, categories: store.categories)
         }

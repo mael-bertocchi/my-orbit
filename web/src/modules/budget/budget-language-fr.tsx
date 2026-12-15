@@ -46,6 +46,7 @@ export const budgetFr: BudgetMessages = {
     'stats.oneCategory': '1 catégorie',
     'stats.noSpending': 'Aucune dépense sur cette période.',
     'stats.glance': 'En bref',
+    'stats.glanceNote': 'La période en quatre chiffres',
     'stats.operations': 'Opérations',
     'stats.previousCount': '{count} en {period}',
     'stats.previousCountSameDay': '{count} en {period} à cette date',

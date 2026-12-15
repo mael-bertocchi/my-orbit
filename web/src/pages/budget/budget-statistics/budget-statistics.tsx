@@ -370,6 +370,7 @@ function GlanceCardComponent(props: GlanceCardComponentProps): JSX.Element {
     return (
         <section className='card p-6 sm:p-8'>
             <h2 className='text-[20px] font-semibold tracking-tight'>{t('stats.glance')}</h2>
+            <p className='mt-1 text-[13px] text-ink-secondary'>{t('stats.glanceNote')}</p>
             <div className='mt-3'>
                 <FigureComponent icon={Receipt} label={t('stats.operations')} value={String(figures.operationCount)} note={count} />
                 <FigureComponent icon={CalendarDays} label={t('stats.perDay')} value={hasOperations ? euro(figures.spent / Math.max(1, figures.dayCount)) : '•'} note={t('stats.onAverage')} />

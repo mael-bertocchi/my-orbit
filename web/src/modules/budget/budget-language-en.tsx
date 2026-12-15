@@ -44,6 +44,7 @@ export const budgetEn = {
     'stats.oneCategory': '1 category',
     'stats.noSpending': 'Nothing spent over this period.',
     'stats.glance': 'At a glance',
+    'stats.glanceNote': 'The period in four figures',
     'stats.operations': 'Operations',
     'stats.previousCount': '{count} in {period}',
     'stats.previousCountSameDay': '{count} in {period} by this date',
