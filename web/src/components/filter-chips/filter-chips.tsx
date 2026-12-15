@@ -40,13 +40,13 @@ function chipClass(isActive: boolean): string {
  * @description One row of filters where several can be picked at once. The first chip shows everything: it is lit
  * while nothing is picked, and tapping it lets go of every filter; picking a filter lets go of it. Filters of different
  * kinds (a year and a kind of title) narrow the list together, filters of one kind (two years) add up; the page
- * decides which is which. On a phone the row scrolls sideways.
+ * decides which is which. The row stays on one line and scrolls sideways when it runs out of room.
  *
  * @param {FilterChipsComponentProps} props The properties of the component
  */
 function FilterChipsComponent(props: FilterChipsComponentProps): JSX.Element {
     return (
-        <div className={`no-scrollbar -mx-5 -mb-2 flex gap-2 overflow-x-auto px-5 py-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 ${props.className ?? ''}`} role='group' aria-label={props.label}>
+        <div className={`no-scrollbar -mx-5 -mb-2 flex gap-2 overflow-x-auto px-5 py-2 sm:mx-0 sm:px-0 ${props.className ?? ''}`} role='group' aria-label={props.label}>
             {props.leading}
             <button type='button' aria-pressed={props.selected.length === 0} onClick={() => props.onChange([])} className={chipClass(props.selected.length === 0)}>
                 {props.allLabel}

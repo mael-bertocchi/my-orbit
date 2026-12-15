@@ -2,10 +2,12 @@ import CategoryIconComponent from 'components/category-icon/category-icon';
 import DonutComponent from 'components/donut/donut';
 import EmptyStateComponent from 'components/empty-state/empty-state';
 import FilterChipsComponent from 'components/filter-chips/filter-chips';
+import IconTileComponent from 'components/icon-tile/icon-tile';
 import type { MonthBar, MonthBarsLabels } from 'components/month-bars/month-bars';
 import MonthBarsComponent from 'components/month-bars/month-bars';
 import PageHeaderComponent from 'components/page-header/page-header';
-import { ChevronLeft, ChevronRight, Globe, MapPin } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ChevronRight, Flame, Globe, MapPin, Receipt, Tag } from 'lucide-react';
 import type { Maybe } from 'models';
 import { categoriesOf, categoryName, hexColor } from 'modules/budget/budget-categories';
 import { monthKey, monthStart, parseDayKey, parseMonthKey, shiftMonth } from 'modules/budget/budget-dates';
@@ -316,23 +318,28 @@ function SplitCardComponent(props: SplitCardComponentProps): JSX.Element {
  * @description One figure of the glance card
  */
 interface FigureComponentProps {
+    icon: LucideIcon; /*!< Its glyph */
     label: string; /*!< Its label */
     value: string; /*!< Its figure */
-    note?: string; /*!< A line under it */
+    note?: string; /*!< A line under the label */
 }
 
 /**
  * @function FigureComponent
- * @description One figure of the glance card, on a grey tile.
+ * @description One figure of the glance card, as a row like the largest expenses': a slate tile, the label with its
+ * note under it, and the figure on the right.
  *
  * @param {FigureComponentProps} props The properties of the component
  */
 function FigureComponent(props: FigureComponentProps): JSX.Element {
     return (
-        <div className='rounded-2xl bg-fill px-3.5 py-3'>
-            <p className='text-[12px] font-medium text-ink-secondary'>{props.label}</p>
-            <p className='mt-0.5 text-[19px] font-semibold tracking-tight tabular-nums'>{props.value}</p>
-            {props.note !== undefined && <p className='mt-0.5 text-[12px] text-ink-tertiary'>{props.note}</p>}
+        <div className='flex items-center gap-3 py-2'>
+            <IconTileComponent icon={props.icon} color={ACCENT} size={34} />
+            <span className='min-w-0 flex-1'>
+                <span className='block truncate text-[15px] font-medium'>{props.label}</span>
+                {props.note !== undefined && <span className='block truncate text-[12px] text-ink-tertiary'>{props.note}</span>}
+            </span>
+            <span className='text-[15px] font-semibold tabular-nums'>{props.value}</span>
         </div>
     );
 }
@@ -363,11 +370,11 @@ function GlanceCardComponent(props: GlanceCardComponentProps): JSX.Element {
     return (
         <section className='card p-6 sm:p-8'>
             <h2 className='text-[20px] font-semibold tracking-tight'>{t('stats.glance')}</h2>
-            <div className='mt-4 grid grid-cols-2 gap-2.5'>
-                <FigureComponent label={t('stats.operations')} value={String(figures.operationCount)} note={count} />
-                <FigureComponent label={t('stats.perDay')} value={hasOperations ? euro(figures.spent / Math.max(1, figures.dayCount)) : '•'} note={t('stats.onAverage')} />
-                <FigureComponent label={t('stats.perOperation')} value={hasOperations ? euro(figures.spent / figures.operationCount) : '•'} note={t('stats.onAverage')} />
-                <FigureComponent label={t('stats.busiestDay')} value={busiest !== null ? euro(busiest.spent) : '•'} note={busiest !== null ? dayShort(dateOf(busiest.day)) : undefined} />
+            <div className='mt-3'>
+                <FigureComponent icon={Receipt} label={t('stats.operations')} value={String(figures.operationCount)} note={count} />
+                <FigureComponent icon={CalendarDays} label={t('stats.perDay')} value={hasOperations ? euro(figures.spent / Math.max(1, figures.dayCount)) : '•'} note={t('stats.onAverage')} />
+                <FigureComponent icon={Tag} label={t('stats.perOperation')} value={hasOperations ? euro(figures.spent / figures.operationCount) : '•'} note={t('stats.onAverage')} />
+                <FigureComponent icon={Flame} label={t('stats.busiestDay')} value={busiest !== null ? euro(busiest.spent) : '•'} note={busiest !== null ? dayShort(dateOf(busiest.day)) : undefined} />
             </div>
         </section>
     );

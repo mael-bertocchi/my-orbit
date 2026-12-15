@@ -29,15 +29,6 @@ struct IconTile: View {
 }
 
 /**
- * @class StatCard
- * @description A small card with a label, a figure, and a line under it saying what it is measured on
- */
-struct StatCard: View {
-    let label: String /*!< What the figure is */
-    let value: String /*!< The figure */
-    var note: String? /*!< What it is measured on, if worth saying */
-
-    /**
      * @method body
      * @description The card
      */

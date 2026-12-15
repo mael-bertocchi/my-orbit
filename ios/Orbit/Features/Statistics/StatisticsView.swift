@@ -55,15 +55,7 @@ struct StatisticsView: View {
                 header
                     .padding(.bottom, 12)
 
-                Picker(String(appLocalized: "Period"), selection: $period.animation(.easeOut(duration: 0.2))) {
-                    Text("Month").tag(StatisticsPeriod.month)
-                    Text("Year").tag(StatisticsPeriod.year)
-                    Text("Everything").tag(StatisticsPeriod.all)
-                }
-                .pickerStyle(.segmented)
-                .padding(.bottom, 12)
-
-                categoryChips
+                filters
                     .padding(.bottom, 18)
 
                 if let figures = shownFigures {
@@ -156,12 +148,23 @@ struct StatisticsView: View {
     }
 
     /**
-     * @method categoryChips
-     * @description The categories to count, several at once, All counting every one
+     * @method filters
+     * @description The one row of filters, scrolling sideways: the period, then the categories to count, several at
+     * once, All counting every one
      */
-    private var categoryChips: some View {
+    private var filters: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
+                Picker(String(appLocalized: "Period"), selection: $period.animation(.easeOut(duration: 0.2))) {
+                    Text("Month").tag(StatisticsPeriod.month)
+                    Text("Year").tag(StatisticsPeriod.year)
+                    Text("Everything").tag(StatisticsPeriod.all)
+                }
+                .pickerStyle(.segmented)
+                .fixedSize()
+                Rectangle()
+                    .fill(Theme.divider)
+                    .frame(width: 1, height: 18)
                 FilterChip(title: String(appLocalized: "All"), isActive: filter.isAll) {
                     select(.all)
                 }
@@ -203,7 +206,7 @@ struct StatisticsView: View {
         SectionLabel(String(appLocalized: "At a glance"))
             .padding(.top, 26)
             .padding(.bottom, 10)
-        GlanceGrid(figures: figures, spent: total.spent, previousName: previousName(figures))
+        GlanceCard(figures: figures, spent: total.spent, previousName: previousName(figures))
 
         if !figures.largest.isEmpty {
             SectionLabel(String(appLocalized: "Largest expenses"))
@@ -597,30 +600,66 @@ private struct ShareRow: View {
 }
 
 /**
- * @class GlanceGrid
- * @description A few figures of the period: how many operations, against the period before, what a day and an
- * operation cost on average, and the day that cost the most
+ * @class GlanceCard
+ * @description A few figures of the period, as rows like the largest expenses': how many operations, against the period
+ * before, what a day and an operation cost on average, and the day that cost the most
  */
-private struct GlanceGrid: View {
+private struct GlanceCard: View {
     let figures: StatisticsFigures /*!< The figures */
     let spent: Double /*!< What the period spent */
     let previousName: String? /*!< The period before's name inside a sentence, nil without one */
 
     /**
      * @method body
-     * @description The grid
+     * @description The card
      */
     var body: some View {
-        Grid(horizontalSpacing: 10, verticalSpacing: 10) {
-            GridRow {
-                StatCard(label: String(appLocalized: "Operations"), value: "\(figures.operationCount)", note: previousCount)
-                StatCard(label: String(appLocalized: "A day"), value: figures.dayCount > 0 ? Formatting.euro(spent / Double(figures.dayCount)) : "•", note: String(appLocalized: "on average"))
-            }
-            GridRow {
-                StatCard(label: String(appLocalized: "An operation"), value: figures.operationCount > 0 ? Formatting.euro(spent / Double(figures.operationCount)) : "•", note: String(appLocalized: "on average"))
-                StatCard(label: String(appLocalized: "Busiest day"), value: figures.busiestDay.map { Formatting.euro($0.spent) } ?? "•", note: figures.busiestDay.flatMap { BudgetMath.date(ofKey: $0.day) }.map(Formatting.dayShort))
-            }
+        VStack(spacing: 0) {
+            row(symbol: "receipt", label: String(appLocalized: "Operations"), value: "\(figures.operationCount)", note: previousCount)
+            RowDivider()
+            row(symbol: "calendar", label: String(appLocalized: "A day"), value: figures.dayCount > 0 ? Formatting.euro(spent / Double(figures.dayCount)) : "•", note: String(appLocalized: "on average"))
+            RowDivider()
+            row(symbol: "tag", label: String(appLocalized: "An operation"), value: figures.operationCount > 0 ? Formatting.euro(spent / Double(figures.operationCount)) : "•", note: String(appLocalized: "on average"))
+            RowDivider()
+            row(symbol: "flame", label: String(appLocalized: "Busiest day"), value: figures.busiestDay.map { Formatting.euro($0.spent) } ?? "•", note: figures.busiestDay.flatMap { BudgetMath.date(ofKey: $0.day) }.map(Formatting.dayShort))
         }
+        .glassCard()
+    }
+
+    /**
+     * @method row
+     * @description One figure: its icon, its label with a line under it, and the figure on the right
+     *
+     * @param symbol The SF Symbol drawn
+     * @param label What the figure is
+     * @param value The figure
+     * @param note What it is measured on, if worth saying
+     * @returns The row
+     */
+    private func row(symbol: String, label: String, value: String, note: String?) -> some View {
+        HStack(spacing: 11) {
+            IconTile(symbol: symbol, color: Theme.accent)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: label)
+                    .font(Theme.font(14))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(1)
+                if let note {
+                    Text(verbatim: note)
+                        .font(Theme.font(11))
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                }
+            }
+            Spacer(minLength: 8)
+            Text(verbatim: value)
+                .font(Theme.font(14, .semibold))
+                .foregroundStyle(Theme.text)
+                .monospacedDigit()
+        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 14)
+        .accessibilityElement(children: .combine)
     }
 
     /**
