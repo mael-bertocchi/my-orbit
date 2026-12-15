@@ -2,8 +2,8 @@ import SwiftUI
 
 /**
  * @class SettingsView
- * @description The Settings tab: the sync state, the connected apps and signing out, the budget and its limits, the
- * recurring operations, the default currency, the language, the haptics, the exchange rates and what the budget holds
+ * @description The Settings tab: the sync state, the connected apps and signing out, the recurring
+ * operations, the default currency, the language, the haptics, the exchange rates and what the budget holds
  */
 struct SettingsView: View {
     @Environment(LocalStore.self) private var store /*!< The budget */
@@ -11,7 +11,6 @@ struct SettingsView: View {
     @Environment(Preferences.self) private var preferences /*!< The device's settings */
     @Environment(ApplicationSession.self) private var session /*!< The session with the server */
 
-    @State private var showLimits = false /*!< Whether the limits sheet is open */
     @State private var showRecurring = false /*!< Whether the recurring operations are open */
     @State private var showCurrencyPicker = false /*!< Whether the currency picker is open */
     @State private var showTrash = false /*!< Whether the trash is open */
@@ -67,19 +66,10 @@ struct SettingsView: View {
                 }
                 .glassCard()
 
-                SectionLabel(String(appLocalized: "Budget"))
+                SectionLabel(String(appLocalized: "Spending"))
                     .padding(.top, 22)
                     .padding(.bottom, 10)
                 VStack(spacing: 0) {
-                    valueRow(
-                        symbol: "target",
-                        color: Theme.accent,
-                        title: String(appLocalized: "Budget & limits"),
-                        value: Formatting.euro(store.budget.monthlyLimit)
-                    ) {
-                        showLimits = true
-                    }
-                    RowDivider()
                     valueRow(symbol: "repeat", color: Theme.accent, title: String(appLocalized: "Recurring operations"), value: "") {
                         showRecurring = true
                     }
@@ -194,9 +184,6 @@ struct SettingsView: View {
         }
         .scrollIndicators(.hidden)
         .scrollTopBlur()
-        .sheet(isPresented: $showLimits) {
-            CategoryLimitsSheet()
-        }
         .sheet(isPresented: $showRecurring) {
             RecurringSheet()
         }
@@ -217,7 +204,7 @@ struct SettingsView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Your limits go back to their defaults too. The operations go to the trash, where you can restore them.")
+            Text("The operations go to the trash, where you can restore them.")
         }
         .confirmationDialog("Sign out of this device?", isPresented: $showSignOutConfirmation, titleVisibility: .visible) {
             Button("Sign out", role: .destructive) {

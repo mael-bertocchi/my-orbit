@@ -476,24 +476,18 @@ final class APIClient {
     }
 
     /**
-     * @method monthFigures
-     * @description Reads what a month spent, worked out by the server
+     * @method statistics
+     * @description Reads what the Statistics tab shows for a period, worked out by the server
      *
-     * @param month The month, as `YYYY-MM`
+     * @param period The span covered
+     * @param anchor The month as `YYYY-MM` or the year as `YYYY` it covers, nil for everything
+     * @param categories The categories counted, none for every category
      * @returns The figures
      */
-    func monthFigures(_ month: String) async throws -> MonthFigures {
-        try await send("/v1/budget/figures/month", method: "GET", query: [URLQueryItem(name: "month", value: month)])
-    }
-
-    /**
-     * @method analysisFigures
-     * @description Reads what the Analysis tab shows, worked out by the server
-     *
-     * @returns The figures
-     */
-    func analysisFigures() async throws -> AnalysisFigures {
-        try await send("/v1/budget/figures/analysis", method: "GET")
+    func statistics(period: StatisticsPeriod, anchor: String?, categories: [String]) async throws -> StatisticsFigures {
+        let filters = [URLQueryItem(name: "period", value: period.rawValue), URLQueryItem(name: "categories", value: categories.joined(separator: ","))]
+        let bound = anchor.map { [URLQueryItem(name: "anchor", value: $0)] } ?? []
+        return try await send("/v1/budget/figures/statistics", method: "GET", query: filters + bound)
     }
 
     /**

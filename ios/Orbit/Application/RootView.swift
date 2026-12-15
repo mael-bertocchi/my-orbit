@@ -5,9 +5,8 @@ import SwiftUI
  * @description The app's tabs
  */
 enum AppTab: String, CaseIterable, Identifiable {
-    case budget /*!< The budget ring and the categories */
+    case statistics /*!< The statistics of a month, a year or everything */
     case history /*!< The operations, day by day */
-    case analysis /*!< The spending over the last year, the recurring operations and the habits */
     case settings /*!< The settings */
 
     var id: String { rawValue } /*!< Its identifier, for the tab view */
@@ -68,10 +67,10 @@ struct MainShell: View {
     @Environment(ApplicationSession.self) private var session /*!< The session with the server */
     @Environment(\.scenePhase) private var scenePhase /*!< Whether the app is active */
 
-    @State private var selection: AppTab = .budget /*!< The tab shown */
+    @State private var selection: AppTab = .statistics /*!< The tab shown */
     @State private var editorRoute: OperationEditorRoute? /*!< What the operation sheet is open on, none while closed */
-    @State private var historyFilter: HistoryFilter = .all /*!< The History filter, which the Budget tab sets when a category is opened */
-    @State private var historyDateRange: DayRange? /*!< The History date filter, which the Budget tab sets to the month a category is opened from */
+    @State private var historyFilter: HistoryFilter = .all /*!< The Operations filter, which the Statistics tab sets when a category is opened */
+    @State private var historyDateRange: DayRange? /*!< The Operations date filter, which the Statistics tab sets to the period a category is opened from */
     @State private var timeZone = TimeZone.current.identifier /*!< The time zone the dates are read in */
 
     /**
@@ -80,14 +79,14 @@ struct MainShell: View {
      */
     var body: some View {
         TabView(selection: $selection) {
-            Tab("Budget", systemImage: "chart.pie", value: AppTab.budget) {
-                BudgetView(
+            Tab("Statistics", systemImage: "chart.pie", value: AppTab.statistics) {
+                StatisticsView(
                     onOpenCategory: openCategoryInHistory,
                     onNewOperation: { editorRoute = .new }
                 )
                 .screenBackground()
             }
-            Tab("History", systemImage: "clock.arrow.circlepath", value: AppTab.history) {
+            Tab("Operations", systemImage: "list.bullet", value: AppTab.history) {
                 HistoryView(
                     filter: $historyFilter,
                     dateRange: $historyDateRange,
@@ -95,10 +94,6 @@ struct MainShell: View {
                     onNewOperation: { editorRoute = .new }
                 )
                 .screenBackground()
-            }
-            Tab("Analysis", systemImage: "chart.bar.xaxis", value: AppTab.analysis) {
-                AnalysisView()
-                    .screenBackground()
             }
             Tab("Settings", systemImage: "gearshape", value: AppTab.settings) {
                 SettingsView()
@@ -143,15 +138,15 @@ struct MainShell: View {
 
     /**
      * @method openCategoryInHistory
-     * @description Shows a category's operations of a month in History, so a category opened from a past month lists
-     * that month's operations
+     * @description Shows a category's operations over some days in the Operations tab, so a category opened from a
+     * period lists that period's operations
      *
-     * @param category The category
-     * @param month The month it was opened from
+     * @param categoryId The category
+     * @param range The days of the period it was opened from
      */
-    private func openCategoryInHistory(_ category: Category, month: Date) {
-        historyFilter = .category(category.id)
-        historyDateRange = DayRange(month: month)
+    private func openCategoryInHistory(_ categoryId: String, range: DayRange) {
+        historyFilter = .category(categoryId)
+        historyDateRange = range
         withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) {
             selection = .history
         }

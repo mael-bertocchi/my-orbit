@@ -30,13 +30,44 @@ struct IconTile: View {
 
 /**
  * @class StatCard
- * @description A small card with a label and a figure, under the budget ring
+ * @description A small card with a label, a figure, and a line under it saying what it is measured on
  */
 struct StatCard: View {
     let label: String /*!< What the figure is */
     let value: String /*!< The figure */
+    var note: String? /*!< What it is measured on, if worth saying */
 
     /**
+     * @method body
+     * @description The card
+     */
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: label)
+                .font(Theme.font(11))
+                .foregroundStyle(Theme.muted)
+                .lineLimit(1)
+            Text(verbatim: value)
+                .font(Theme.font(18, .semibold))
+                .foregroundStyle(Theme.text)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(verbatim: note ?? " ")
+                .font(Theme.font(11))
+                .foregroundStyle(Theme.faint)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 12)
+        .padding(.horizontal, 14)
+        .glassCard(radius: Theme.statRadius)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/**
      * @method body
      * @description The card
      */

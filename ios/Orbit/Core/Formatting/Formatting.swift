@@ -374,6 +374,43 @@ enum Formatting {
     }
 
     /**
+     * @method monthInSentence
+     * @description A month's name inside a sentence, in lowercase in French: in December, en décembre
+     *
+     * @param date Any day of the month
+     * @returns The name
+     */
+    static func monthInSentence(_ date: Date) -> String {
+        self.date(date, format: "LLLL")
+    }
+
+    /**
+     * @method monthWithYearInSentence
+     * @description A month's name with its year inside a sentence, in lowercase in French: since March 2024, depuis mars
+     * 2024
+     *
+     * @param date Any day of the month
+     * @returns The name
+     */
+    static func monthWithYearInSentence(_ date: Date) -> String {
+        self.date(date, format: "LLLL yyyy")
+    }
+
+    /**
+     * @method signedEuro
+     * @description An amount with its sign, so a difference never rests on colour alone
+     *
+     * @param amount The euros
+     * @returns The amount, written
+     */
+    static func signedEuro(_ amount: Double) -> String {
+        guard amount.rounded() != 0 else {
+            return euro(0)
+        }
+        return (amount > 0 ? "+" : "−") + euro(abs(amount))
+    }
+
+    /**
      * @method monthShort
      * @description A month's short name, under a chart's bar: Oct
      *

@@ -149,60 +149,6 @@ final class LocalStore {
     }
 
     /**
-     * @method liveBudget
-     * @description The budget as it stands now: the monthly limit and each category's limit
-     */
-    var liveBudget: MonthlyBudget {
-        MonthlyBudget(
-            monthlyLimit: budget.monthlyLimit,
-            categoryLimits: Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0.monthlyLimit) })
-        )
-    }
-
-    /**
-     * @method monthlyBudget
-     * @description The budget a month is measured against: its own once it is over, the live one otherwise
-     *
-     * @param month Any day of the month
-     * @returns The month's budget
-     */
-    func monthlyBudget(for month: Date) -> MonthlyBudget {
-        budgetHistory[BudgetMath.monthKey(month)] ?? liveBudget
-    }
-
-    /**
-     * @method setMonthlyBudget
-     * @description Stores the budget typed for a month. A past month only changes its own budget; the current month
-     * changes the live one, which every month after it starts from
-     *
-     * @param monthlyLimit The monthly budget, never below zero, nil to keep it
-     * @param categoryLimits Each category's limit by category id, never below zero, a missing one keeping it
-     * @param month Any day of the month
-     * @param now The current date
-     */
-    func setMonthlyBudget(monthlyLimit: Double?, categoryLimits: [String: Double], for month: Date, now: Date = .now) {
-        guard BudgetMath.isPastMonth(month, now: now) else {
-            if let monthlyLimit {
-                budget.monthlyLimit = max(0, monthlyLimit)
-            }
-            for index in categories.indices {
-                if let limit = categoryLimits[categories[index].id] {
-                    categories[index].monthlyLimit = max(0, limit)
-                }
-            }
-            save()
-            return
-        }
-        var stored = monthlyBudget(for: month)
-        if let monthlyLimit {
-            stored.monthlyLimit = max(0, monthlyLimit)
-        }
-        stored.categoryLimits.merge(categoryLimits.mapValues { max(0, $0) }) { _, typed in typed }
-        budgetHistory[BudgetMath.monthKey(month)] = stored
-        save()
-    }
-
-    /**
      * @method replaceAll
      * @description Replaces the budget's settings, for the demonstration
      *

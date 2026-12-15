@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 describe('sentences', () => {
     it('fills in their slots and leaves unknown ones alone', () => {
-        expect(t('budget.of', { amount: '€3,000' })).toBe('of €3,000');
-        expect(t('budget.of')).toBe('of {amount}');
+        expect(t('stats.spentIn', { period: 'November' })).toBe('Spent in November');
+        expect(t('stats.spentIn')).toBe('Spent in {period}');
     });
 
     it('follow the language picked', () => {

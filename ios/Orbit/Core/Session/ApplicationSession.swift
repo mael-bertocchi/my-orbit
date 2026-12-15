@@ -257,34 +257,21 @@ final class ApplicationSession {
     }
 
     /**
-     * @method monthFigures
-     * @description Reads what a month spent, worked out by the server
+     * @method statistics
+     * @description Reads what the Statistics tab shows for a period, worked out by the server
      *
-     * @param month Any day of the month
+     * @param period The span covered
+     * @param anchor The month as `YYYY-MM` or the year as `YYYY` it covers, nil for everything
+     * @param categories The categories counted, none for every category
      * @returns The figures
      */
-    func monthFigures(_ month: Date) async throws -> MonthFigures {
+    func statistics(period: StatisticsPeriod, anchor: String?, categories: [String]) async throws -> StatisticsFigures {
         #if DEBUG
         if isDemo {
-            return DemoFigures.month(demoOperations, month: month)
+            return DemoFigures.statistics(demoOperations, period: period, anchor: anchor, categories: categories)
         }
         #endif
-        return try await api.monthFigures(BudgetMath.monthKey(month))
-    }
-
-    /**
-     * @method analysisFigures
-     * @description Reads what the Analysis tab shows, worked out by the server
-     *
-     * @returns The figures
-     */
-    func analysisFigures() async throws -> AnalysisFigures {
-        #if DEBUG
-        if isDemo {
-            return DemoFigures.analysis(demoOperations)
-        }
-        #endif
-        return try await api.analysisFigures()
+        return try await api.statistics(period: period, anchor: anchor, categories: categories)
     }
 
     /**

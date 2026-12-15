@@ -10,11 +10,10 @@ import { BudgetProvider } from 'modules/budget/budget-provider';
 import { t } from 'modules/language/language-service';
 import { useToastContext } from 'modules/toast/toast-hooks';
 import type { ToastContextProps } from 'modules/toast/toast-models';
-import BudgetAnalysisComponent from 'pages/budget/budget-analysis/budget-analysis';
 import BudgetHistoryComponent from 'pages/budget/budget-history/budget-history';
 import BudgetOperationComponent from 'pages/budget/budget-operation/budget-operation';
-import BudgetOverviewComponent from 'pages/budget/budget-overview/budget-overview';
 import BudgetSettingsComponent from 'pages/budget/budget-settings/budget-settings';
+import BudgetStatisticsComponent from 'pages/budget/budget-statistics/budget-statistics';
 import { useEffect, type JSX } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 
@@ -79,9 +78,8 @@ function BudgetShellComponent(): JSX.Element {
         <BudgetEditorProvider>
             <FrameComponent app={budget} action={<NewOperationButtonComponent />}>
                 <Routes>
-                    <Route index element={<BudgetOverviewComponent />} />
+                    <Route index element={<BudgetStatisticsComponent />} />
                     <Route path='history' element={<BudgetHistoryComponent />} />
-                    <Route path='analysis' element={<BudgetAnalysisComponent />} />
                     <Route path='settings' element={<BudgetSettingsComponent />} />
                     <Route path='*' element={<Navigate to='/budget' replace />} />
                 </Routes>

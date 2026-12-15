@@ -1,42 +1,65 @@
-import RingComponent from 'components/ring/ring';
+import DonutComponent from 'components/donut/donut';
 import SpinnerComponent from 'components/spinner/spinner';
-import TrackBarComponent from 'components/track-bar/track-bar';
-import { monthKey, monthStart } from 'modules/budget/budget-dates';
-import { euro } from 'modules/budget/budget-formatting';
+import { categoriesOf, hexColor } from 'modules/budget/budget-categories';
+import { monthKey, monthStart, shiftMonth } from 'modules/budget/budget-dates';
+import { differenceColor, euro, monthInSentence, signedEuro } from 'modules/budget/budget-formatting';
 import { useBudget, useBudgetContext, useServerData } from 'modules/budget/budget-hooks';
-import { monthlyBudgetFor, summary } from 'modules/budget/budget-math';
+import type { StatisticsFigures } from 'modules/budget/budget-models';
 import { BudgetProvider } from 'modules/budget/budget-provider';
 import budgetService from 'modules/budget/budget-service';
 import { t } from 'modules/language/language-service';
 import { useEffect, type JSX } from 'react';
 
 /**
- * @constant ACCENT
- * @description The bar's colour while there is budget left.
+ * @interface WidgetSlice
+ * @description What a category spent this month, in its colour
  */
-const ACCENT = '#56616F';
+interface WidgetSlice {
+    key: string; /*!< The category's id */
+    value: number; /*!< Euros spent */
+    color: string; /*!< The category's colour */
+}
 
 /**
- * @constant NEGATIVE
- * @description The colour of anything over budget.
+ * @interface ComparisonLineComponentProps
+ * @description What the comparison line compares
  */
-const NEGATIVE = '#FF3B30';
+interface ComparisonLineComponentProps {
+    figures: StatisticsFigures; /*!< The month's figures */
+}
+
+/**
+ * @function ComparisonLineComponent
+ * @description The month against the month before by the same day, the difference with its sign.
+ *
+ * @param {ComparisonLineComponentProps} props The properties of the component
+ */
+function ComparisonLineComponent(props: ComparisonLineComponentProps): JSX.Element {
+    const previous = props.figures.previous?.spent ?? 0;
+    const difference = props.figures.spent - previous;
+    const period = monthInSentence(shiftMonth(monthStart(new Date()), -1));
+
+    if (Math.round(difference) === 0) {
+        return <p className='text-[13px] text-ink-tertiary'>{t('stats.sameAsSameDay', { period })}</p>;
+    }
+
+    return (
+        <p className='text-[13px] text-ink-tertiary'>
+            <span className={`font-semibold tabular-nums ${differenceColor(difference)}`}>{signedEuro(difference)}</span> {t('stats.versusSameDay', { period })}
+        </p>
+    );
+}
 
 /**
  * @function BudgetGlanceComponent
- * @description What is left to spend this month, how much of the budget is gone, and what that leaves per remaining
- * day, as the server works it out. It reads the same budget the app shows, loading it if the app hasn't. On a desktop, where the tile has room, the
- * bar becomes the app's ring, with the figures beside it.
- *
- * @returns {JSX.Element} The glance at the budget
+ * @description What this month spent so far against the month before by the same day, and how it is shared among the
+ * categories: a bar on a phone, a ring on a desktop.
  */
 function BudgetGlanceComponent(): JSX.Element {
     const { store } = useBudgetContext();
     const { document, status } = useBudget();
-    const now = new Date();
-    const month = monthStart(now);
-    const key = monthKey(month);
-    const { data: monthFigures, error } = useServerData(async () => await budgetService.monthFigures(key), key);
+    const key = monthKey(monthStart(new Date()));
+    const { data: figures, error } = useServerData(async () => await budgetService.statistics('month', key, []), key);
 
     useEffect(() => {
         if (store.getSnapshot().document === null) {
@@ -44,7 +67,7 @@ function BudgetGlanceComponent(): JSX.Element {
         }
     }, [store]);
 
-    if (document === null || monthFigures === null) {
+    if (document === null || figures === null) {
         const hasFailed = (document === null && status !== 'syncing') || error !== null;
 
         return (
@@ -54,52 +77,35 @@ function BudgetGlanceComponent(): JSX.Element {
         );
     }
 
-    const figures = summary(monthFigures.spent, month, monthlyBudgetFor(document, month), now);
-    const hasOperations = monthFigures.operationCount > 0;
-    const isOverBudget = hasOperations && figures.left < 0;
-    const left = hasOperations ? euro(Math.abs(figures.left)) : '•';
-    const ofLimit = hasOperations ? t('budget.of', { amount: euro(figures.limit) }) : t('budget.noOperations');
-    const leftLabel = isOverBudget ? t('budget.overspent') : t('budget.leftToSpend');
-    const leftClassName = isOverBudget ? 'text-negative-text' : 'text-ink-secondary';
-    const perDay = hasOperations ? euro(figures.perDay) : '•';
-    const daysLeft = hasOperations ? String(figures.daysLeft) : '•';
-    const color = isOverBudget ? NEGATIVE : ACCENT;
+    const slices: WidgetSlice[] = categoriesOf(document.categories).map((category) => ({ key: category.id, value: figures.byCategory[category.id] ?? 0, color: hexColor(category.colorHex) })).filter((slice) => slice.value > 0).toSorted((left, right) => right.value - left.value);
 
     return (
         <>
             <div className='lg:hidden'>
-                <p className={`text-[13px] font-medium ${leftClassName}`}>{leftLabel}</p>
-                <p className='mt-0.5 text-[30px] font-semibold leading-tight tracking-tight tabular-nums'>{left}</p>
-                <p className='text-[13px] text-ink-tertiary'>{ofLimit}</p>
-                <div className='mt-3'>
-                    <TrackBarComponent progress={hasOperations ? figures.progress : 0} color={color} />
+                <p className='text-[13px] font-medium text-ink-secondary'>{t('stats.spentThisMonth')}</p>
+                <p className='mt-0.5 text-[30px] font-semibold leading-tight tracking-tight tabular-nums'>{euro(figures.spent)}</p>
+                <ComparisonLineComponent figures={figures} />
+                <div className='mt-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-fill'>
+                    {slices.map((slice) => (
+                        <span key={slice.key} className='h-full' style={{ flexGrow: slice.value, backgroundColor: slice.color }} />
+                    ))}
                 </div>
-                <dl className='mt-3 flex gap-6 text-[13px]'>
-                    <div>
-                        <dt className='text-ink-secondary'>{t('budget.perDay')}</dt>
-                        <dd className='font-semibold tabular-nums'>{perDay}</dd>
-                    </div>
-                    <div>
-                        <dt className='text-ink-secondary'>{t('budget.daysLeft')}</dt>
-                        <dd className='font-semibold tabular-nums'>{daysLeft}</dd>
-                    </div>
-                </dl>
             </div>
-            <div className='hidden items-center gap-12 lg:flex'>
-                <RingComponent progress={hasOperations ? figures.progress : 0} color={color} size={200}>
-                    <p className={`text-[13px] font-medium ${leftClassName}`}>{leftLabel}</p>
-                    <p className='mt-0.5 text-[32px] font-semibold leading-none tracking-tight tabular-nums'>{left}</p>
-                    <p className='mt-1.5 text-[13px] text-ink-tertiary'>{ofLimit}</p>
-                </RingComponent>
+            <div className='hidden items-center gap-10 lg:flex'>
+                <DonutComponent slices={slices} size={200} label={t('stats.splitLabel')}>
+                    <span className='px-8 text-[12px] font-medium leading-tight text-ink-secondary'>{t('stats.spentThisMonth')}</span>
+                    <span className='mt-0.5 text-[28px] font-semibold leading-none tracking-tight tabular-nums'>{euro(figures.spent)}</span>
+                </DonutComponent>
                 <dl className='flex flex-col gap-5'>
                     <div>
-                        <dt className='text-[13px] text-ink-secondary'>{t('budget.perDay')}</dt>
-                        <dd className='text-[24px] font-semibold tabular-nums'>{perDay}</dd>
+                        <dt className='text-[13px] text-ink-secondary'>{t('stats.operations')}</dt>
+                        <dd className='text-[24px] font-semibold tabular-nums'>{figures.operationCount}</dd>
                     </div>
                     <div>
-                        <dt className='text-[13px] text-ink-secondary'>{t('budget.daysLeft')}</dt>
-                        <dd className='text-[24px] font-semibold tabular-nums'>{daysLeft}</dd>
+                        <dt className='text-[13px] text-ink-secondary'>{t('stats.perDay')}</dt>
+                        <dd className='text-[24px] font-semibold tabular-nums'>{euro(figures.spent / Math.max(1, figures.dayCount))}</dd>
                     </div>
+                    <ComparisonLineComponent figures={figures} />
                 </dl>
             </div>
         </>
@@ -108,9 +114,7 @@ function BudgetGlanceComponent(): JSX.Element {
 
 /**
  * @function BudgetWidgetComponent
- * @description The budget's tile on the portal's home page, sharing the app's budget
- *
- * @returns {JSX.Element} The budget's tile
+ * @description The spending's tile on the home page, with its own copy of the budget.
  */
 function BudgetWidgetComponent(): JSX.Element {
     return (

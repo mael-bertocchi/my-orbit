@@ -41,7 +41,7 @@ const SERVER_INFO = { name: 'my-orbit', title: 'Orbit', version: '1.0.0' };
  * @description What the client's model is told about the server when it connects.
  */
 const INSTRUCTIONS = [
-    'Orbit is the personal portal of its single owner. Its budget logs operations (expenses) by category, in any currency with a rate to the euro, against a monthly budget and per-category limits; its watchlist holds films and series to watch, being watched or watched, rated in half stars from 1 to 10.',
+    'Orbit is the personal portal of its single owner. Its budget logs operations (expenses) by category, in any currency with a rate to the euro, to follow where the money goes; its watchlist holds films and series to watch, being watched or watched, rated in half stars from 1 to 10.',
     'Each tool is named after the app it works on: budget_ or watchlist_. Use the read tools for every fact; never guess a figure or an id. For what a film or a series is about or where to watch it, call watchlist_title_details rather than answering from memory.',
     'Amounts are in euros unless said otherwise. Change only what the owner asked for, one operation per call, and never delete several operations at once.',
     'An expense that comes back every month or year is a recurring operation: each of its occurrences is logged as a plain operation on its day, and the recurring operation itself is managed with the budget_ tools ending in _recurring.',

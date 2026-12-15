@@ -32,92 +32,107 @@ struct Spending: Decodable, Equatable {
 }
 
 /**
- * @class MonthFigures
- * @description What a month spent, worked out by the server, and in the current month how it compares with what the past
- * months usually had by the same day
+ * @type StatisticsPeriod
+ * @description The span the Statistics tab covers
  */
-struct MonthFigures: Decodable, Equatable {
-    var month: String /*!< The month, as `YYYY-MM` */
-    var operationCount: Int /*!< How many operations it holds */
-    var spent: Double /*!< Euros spent */
-    var byCategory: [String: Double] /*!< Euros spent per category id */
-    var comparison: Comparison? /*!< How it compares with the usual, only for the current month */
-    var days: [Day] /*!< Each day, what it spent and since the 1st, against the month before by the same day */
+enum StatisticsPeriod: String, CaseIterable, Identifiable, Decodable {
+    case month /*!< A month, day by day */
+    case year /*!< A year, month by month */
+    case all /*!< Everything since the first operation, month by month */
 
-    /**
-     * @class Day
-     * @description One day of the month against the same day of the month before
-     */
-    struct Day: Decodable, Equatable, Identifiable {
-        var day: Int /*!< The day of the month, from 1 */
-        var spent: Double? /*!< Euros spent that day, nil for a day still to come */
-        var total: Double? /*!< Euros spent from the 1st to that day, nil for a day still to come */
-        var previousTotal: Double /*!< Euros the month before spent from its 1st to the same day, or to its last day when shorter */
-
-        var id: Int { day } /*!< Its place in the month */
-    }
-
-    /**
-     * @class Comparison
-     * @description The current month so far against what the reference months usually had by the same day
-     */
-    struct Comparison: Decodable, Equatable {
-        var referenceCount: Int /*!< How many past months "usual" is measured on, 0 without history */
-        var current: Spending /*!< What the month spent so far */
-        var usual: Spending /*!< What the reference months usually had by the same day */
-    }
+    var id: String { rawValue } /*!< Its identifier, the server's name for it */
 }
 
 /**
- * @class AnalysisFigures
- * @description What the Analysis tab shows, worked out by the server: the last twelve months and the habits of the last
- * ninety days, recurring operations left out
+ * @class StatisticsFigures
+ * @description What the Statistics tab shows for a period, worked out by the server: what it spent, in all and per
+ * category, against the period before, its curve, its costliest operations, its habits and the twelve months up to it
  */
-struct AnalysisFigures: Decodable, Equatable {
-    var months: [Month] /*!< The months, the oldest first */
-    var habits: Habits /*!< The recent habits */
+struct StatisticsFigures: Decodable, Equatable {
+    var period: StatisticsPeriod /*!< The span covered */
+    var from: String /*!< Its first day, as `YYYY-MM-DD` */
+    var to: String /*!< The last day measured, today at the latest, as `YYYY-MM-DD` */
+    var isUnderWay: Bool /*!< Whether the period goes on past today, so the period before is measured to the same day */
+    var today: String /*!< The day the figures were worked out on, as `YYYY-MM-DD` */
+    var dayCount: Int /*!< How many days are measured */
+    var operationCount: Int /*!< How many operations */
+    var spent: Double /*!< Euros spent */
+    var byCategory: [String: Double] /*!< Euros spent per category id */
+    var previous: Previous? /*!< The period before, nil for everything */
+    var points: [Point] /*!< The evolution curve, the first step first */
+    var largest: [LargestOperation] /*!< The costliest operations, the costliest first */
+    var busiestDay: DayTotal? /*!< The day that spent the most, if any spent */
+    var weekdays: [Weekday] /*!< What each weekday cost on average, Monday first, recurring operations left out */
+    var online: Double /*!< Euros spent online, recurring operations left out */
+    var inPerson: Double /*!< Euros spent in person, recurring operations left out */
+    var months: [Month] /*!< The twelve months up to the last one measured, the oldest first */
+
+    /**
+     * @class Previous
+     * @description What the period before spent, to the same day while the period is under way
+     */
+    struct Previous: Decodable, Equatable {
+        var from: String /*!< Its first day, as `YYYY-MM-DD` */
+        var to: String /*!< The last day measured, as `YYYY-MM-DD` */
+        var spent: Double /*!< Euros spent */
+        var operationCount: Int /*!< How many operations */
+    }
+
+    /**
+     * @class Point
+     * @description One step of the curve, a day or a month, against the same step of the period before
+     */
+    struct Point: Decodable, Equatable, Identifiable {
+        var key: String /*!< The day as `YYYY-MM-DD`, or the month as `YYYY-MM` */
+        var spent: Double? /*!< Euros spent in it, nil once past the last day measured */
+        var total: Double? /*!< Euros spent from the start of the period to it, nil once past the last day measured */
+        var previousTotal: Double? /*!< Euros the period before spent to the same step, nil without a period before */
+
+        var id: String { key } /*!< Its place on the curve */
+    }
+
+    /**
+     * @class LargestOperation
+     * @description One of the costliest operations
+     */
+    struct LargestOperation: Decodable, Equatable, Identifiable {
+        var id: String /*!< Its id */
+        var name: String /*!< Its name */
+        var day: String /*!< Its day, as `YYYY-MM-DD` */
+        var categoryId: String /*!< Its category */
+        var spent: Double /*!< Euros spent */
+    }
+
+    /**
+     * @class DayTotal
+     * @description What a day spent
+     */
+    struct DayTotal: Decodable, Equatable {
+        var day: String /*!< The day, as `YYYY-MM-DD` */
+        var spent: Double /*!< Euros spent */
+    }
+
+    /**
+     * @class Weekday
+     * @description What a weekday cost on average
+     */
+    struct Weekday: Decodable, Equatable, Identifiable {
+        var weekday: Int /*!< The weekday, 0 for Sunday */
+        var average: Double /*!< Euros spent on such a day, on average */
+
+        var id: Int { weekday } /*!< Its identifier, the weekday */
+    }
 
     /**
      * @class Month
      * @description What a month spent
      */
-    struct Month: Decodable, Equatable {
+    struct Month: Decodable, Equatable, Identifiable {
         var month: String /*!< The month, as `YYYY-MM` */
-        var isCurrent: Bool /*!< Whether it is the current month */
+        var isCurrent: Bool /*!< Whether it is the current month, still under way */
         var spent: Double /*!< Euros spent */
-        var byCategory: [String: Double] /*!< Euros spent per category id */
-    }
 
-    /**
-     * @class Habits
-     * @description How the recent spending is spread
-     */
-    struct Habits: Decodable, Equatable {
-        var since: String /*!< The first day measured, as `YYYY-MM-DD` */
-        var weekdays: [Weekday] /*!< Each weekday, Monday first */
-        var online: Double /*!< Euros spent online */
-        var inPerson: Double /*!< Euros spent in person */
-        var places: [PlaceTotal] /*!< The places most spent at, the largest first */
-    }
-
-    /**
-     * @class Weekday
-     * @description What a weekday usually costs
-     */
-    struct Weekday: Decodable, Equatable {
-        var weekday: Int /*!< The weekday, 0 for Sunday */
-        var average: Double /*!< Euros spent on such a day, on average */
-    }
-
-    /**
-     * @class PlaceTotal
-     * @description What was spent at a place
-     */
-    struct PlaceTotal: Decodable, Equatable {
-        var place: PlaceReference? /*!< Its city, when the server checked it */
-        var location: String? /*!< The place as written, otherwise */
-        var spent: Double /*!< Euros spent there */
-        var count: Int /*!< How many operations */
+        var id: String { month } /*!< Its identifier, the month */
     }
 }
 

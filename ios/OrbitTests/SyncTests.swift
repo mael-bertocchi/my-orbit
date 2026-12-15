@@ -96,7 +96,7 @@ final class SyncTests: XCTestCase {
 
     /**
      * @method testFoldsThePendingChanges
-     * @description The changes waiting on the device show as they now read, and move the month's figures: a new
+     * @description The changes waiting on the device show as they now read, and move the day's figures: a new
      * operation changed again counts once, a change counts its difference, a deletion takes the operation off, and a
      * reset hides every operation the server sent
      */
@@ -109,7 +109,7 @@ final class SyncTests: XCTestCase {
         XCTAssertTrue(pending.hides("b"))
         XCTAssertTrue(pending.hides("c"))
         XCTAssertFalse(pending.hides("d"))
-        XCTAssertEqual(pending.spendingChange(in: day).spent, 6 + 2 - 12)
+        XCTAssertEqual(pending.spendingChange(from: ExchangeRates.day(from: day), to: ExchangeRates.day(from: day)).spent, 6 + 2 - 12)
 
         let reset = PendingOperations.folding([.delete(operation("c", "Cinema", 12)), .deleteEvery, .save(operation("e", "Cinema", 12), previous: nil)])
 

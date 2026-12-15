@@ -199,7 +199,7 @@ struct RecurringEditorSheet: View {
             Button("Delete", role: .destructive) { delete() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("No occurrence will be logged anymore. Those already logged stay in the budget.")
+            Text("No occurrence will be logged anymore. Those already logged stay with your operations.")
         }
         .onAppear(perform: loadValues)
         .task(id: focus == .name ? name.trimmingCharacters(in: .whitespaces) : "") {

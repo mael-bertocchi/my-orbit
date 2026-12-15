@@ -137,6 +137,20 @@ enum Theme {
     static let glowTeal   = Color(hex: 0x38D6D6).opacity(0.14)
 
     /**
+     * @method difference
+     * @description How a difference with the period before reads: spending more red, spending less green
+     *
+     * @param amount The euros spent more, negative when less
+     * @returns Its colour
+     */
+    static func difference(_ amount: Double) -> Color {
+        guard amount.rounded() != 0 else {
+            return text
+        }
+        return amount > 0 ? negative : positive
+    }
+
+    /**
      * @method font
      * @description The system font at a size that follows Dynamic Type, up to 1.4 times
      *

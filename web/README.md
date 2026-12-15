@@ -11,14 +11,12 @@
 - **Connect** • `/connect` is the page the iOS app opens in a browser sheet to sign in with the passkey; it hands the app a one-time code, never a session.
 - **Authorize** • `/authorize` is the OAuth authorization page MCP clients such as Claude send the owner to: it names the client, and once confirmed with the passkey sends it back with a one-time code bound to its PKCE challenge, never a session.
 
-## The budget
+## Spending
 
-- **Budget** • the ring with what is left to spend, the spent, days-left and per-day figures, and every category against its limit. The current month adds, per category, a badge with the change from its usual spending at the same day, once it strays by 15% and €10 or more. Step back through past months; a past month is measured against the budget frozen when it ended.
-- **History** • operations grouped by day with day totals, each at the time it happened (latest first, read in the browser's time zone), a search, and one row of filters: several categories at once, and a day or a period, kept in the address. The server sends the latest whole days under the filters and the search, up to 40 operations; **Show more**, at the end of the list, adds the next ones the same way, so a day is never split.
+- **Statistics** • for a month, a year or everything, and for every category or the ones picked (one row of filters, kept in the address): the total against the period before (by the same day while it runs), the curve of the spending over the period before's, the breakdown by category as a ring whose rows open the category's operations of the period, the number of operations, what a day and an operation cost on average, the busiest day, the five costliest operations, each weekday's average and the share paid online, and the last twelve months as bars against their average. Worked out by the server and read again whenever the budget changes. The home page's tile shows the current month.
+- **Operations** • operations grouped by day with day totals, each at the time it happened (latest first, read in the browser's time zone), a search, and one row of filters: several categories at once, and a day or a period, kept in the address. The server sends the latest whole days under the filters and the search, up to 40 operations; **Show more**, at the end of the list, adds the next ones the same way, so a day is never split.
 - **New & edit operation** • amount in any currency with the euro equivalent at the rate of the operation's own day (bank markup included), category, name, note, date and time, online, place. As a name is typed, the names of earlier operations matching it are offered; as a city is typed, the cities of earlier operations, then those the server finds, and one of them has to be picked; **Locate** fills in the city the device is in. A city is kept by its identity and reads in the page's language everywhere (Séoul in French, Seoul in English); a place written before cities were checked that names no city stays as written. The recurring operation sheet offers the same names and cities. Delete with a confirmation. An occurrence of a recurring operation says so, and changing it changes that occurrence only.
-- **Analysis** • what each of the last twelve months spent, in all or per category, against its budget and the average; the recurring operations, managed there: each one's frequency, next occurrence and cost over a year, in a card of fixed height whose list scrolls, and a sheet to add, change, pause or delete one; and the habits of the last 90 days: each weekday's average, the share paid online, the places most spent at. Worked out by the server, like the Budget figures, and read again whenever the budget changes.
-- **Limits** • the monthly budget and each category's limit, with what is left to dispatch.
-- **Settings** • sync state, budget and limits, default currency, exchange rates, operation and category counts, the trash (restore a deleted operation), reset.
+- **Settings** • sync state, the recurring operations (each one's frequency, next occurrence and cost over a year, and a sheet to add, change, pause or delete one), default currency, exchange rates, operation and category counts, the trash (restore a deleted operation), reset.
 - **English & French** • the page follows the browser's language, or the one picked in the account settings, and switches on the spot. Amounts and dates are written as in the app: `€1,234.50` in English, `1 234,50 €` in French.
 - **Works on a phone too** • the tabs move to a bottom tab bar and sheets rise from the bottom edge.
 
@@ -52,7 +50,7 @@ src/
 ├─ main.tsx       The router and the providers
 ├─ models.tsx     Maybe, Perhaps
 ├─ components/    One folder per component: the frame (bar, app switcher, account button), launcher, sheet, alert, list group and
-│                 row, icons, ring, track bar, poster, rating, toast…
+│                 row, icons, donut, month bars, poster, rating, toast…
 ├─ modules/       One folder per domain, split into -models, -service, -context, -hooks and -provider files:
 │  ├─ apps/          The apps the portal hosts (manifest type, registry)
 │  ├─ identity/      The session, passkeys, the server's identity routes
@@ -62,7 +60,7 @@ src/
 │  └─ watchlist/     The watchlist app: manifest, service, store, shelves, formatting, sentences…
 ├─ pages/         One folder per page area, each page or section in its own folder:
 │  ├─ portal/        Home, account, login, connect, authorize
-│  ├─ budget/        The budget's root page, its tabs (overview, history, analysis, settings), sheets and home tile
+│  ├─ budget/        The budget's root page, its tabs (statistics, operations, settings), sheets and home tile
 │  └─ watchlist/     The watchlist's root page, its tabs (to watch, watching, watched), search and title sheets and home tile
 ├─ styles/        Tailwind entry
 ├─ types/         Vite's environment types

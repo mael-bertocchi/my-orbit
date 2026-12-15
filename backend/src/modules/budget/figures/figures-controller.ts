@@ -1,7 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { StatusCodes } from 'http-status-codes';
-import type { MonthFiguresRequest, SuggestionsRequest } from 'src/modules/budget/figures/figures-models';
-import { analysisFigures, monthFigures, suggestionsFor } from 'src/modules/budget/figures/figures-service';
+import type { MonthFiguresRequest, StatisticsRequest, SuggestionsRequest } from 'src/modules/budget/figures/figures-models';
+import { analysisFigures, monthFigures, statisticsFigures, suggestionsFor } from 'src/modules/budget/figures/figures-service';
 import { followTimeZone } from 'src/modules/budget/state/state-service';
 import { dayAt } from 'src/shared/owner-day';
 
@@ -40,6 +40,19 @@ async function analysis(request: FastifyRequest, reply: FastifyReply): Promise<v
 }
 
 /**
+ * @function statistics
+ * @description Sends the statistics of a period, for the categories picked.
+ *
+ * @returns {Promise<void>} Resolves when the statistics are sent.
+ */
+async function statistics(request: FastifyRequest<StatisticsRequest>, reply: FastifyReply): Promise<void> {
+    const categories = request.query.categories.split(',').map((id) => id.trim()).filter((id) => id !== '');
+    const figures = await statisticsFigures(request.server.prisma, request.query.period, request.query.anchor ?? null, categories, await ownerToday(request));
+
+    reply.status(StatusCodes.OK).send({ data: figures });
+}
+
+/**
  * @function suggestions
  * @description Sends what the operation editor suggests for what is typed.
  *
@@ -54,5 +67,6 @@ async function suggestions(request: FastifyRequest<SuggestionsRequest>, reply: F
 export default {
     month,
     analysis,
+    statistics,
     suggestions
 };

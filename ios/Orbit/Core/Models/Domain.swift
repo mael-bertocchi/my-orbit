@@ -224,17 +224,6 @@ struct BudgetSettings: Codable, Equatable {
 struct MonthlyBudget: Codable, Equatable {
     var monthlyLimit: Double /*!< The monthly budget */
     var categoryLimits: [String: Double] /*!< Each category's limit, by category id */
-
-    /**
-     * @method limit
-     * @description A category's limit, none when it has no entry
-     *
-     * @param categoryId The category's identifier
-     * @returns The limit
-     */
-    func limit(for categoryId: String) -> Double {
-        categoryLimits[categoryId] ?? 0
-    }
 }
 
 /**

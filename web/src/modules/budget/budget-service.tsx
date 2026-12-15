@@ -1,5 +1,5 @@
-import type { AnalysisFigures, Category, MonthFigures, MonthlyBudget, Operation, OperationPage, OperationQuery, Place, RateSnapshot, RecurringFields, RecurringOperation, StoredState, Suggestions, TrashedOperation } from 'modules/budget/budget-models';
-import { AnalysisFiguresSchema, MonthFiguresSchema, OperationPageSchema, PlaceSchema, RateSnapshotSchema, RecurringOperationSchema, StoredStateSchema, SuggestionsSchema, TrashedOperationSchema } from 'modules/budget/budget-models';
+import type { Category, MonthlyBudget, Operation, OperationPage, OperationQuery, Period, Place, RateSnapshot, RecurringFields, RecurringOperation, StatisticsFigures, StoredState, Suggestions, TrashedOperation } from 'modules/budget/budget-models';
+import { OperationPageSchema, PlaceSchema, RateSnapshotSchema, RecurringOperationSchema, StatisticsFiguresSchema, StoredStateSchema, SuggestionsSchema, TrashedOperationSchema } from 'modules/budget/budget-models';
 import { dayKey, timeKey } from 'modules/budget/budget-dates';
 import { currentLanguage } from 'modules/language/language-service';
 import { fetchWithAuthentication } from 'utils/request';
@@ -124,24 +124,22 @@ async function listOperations(query: OperationQuery, offset: number, limit: numb
 }
 
 /**
- * @function monthFigures
- * @description Reads what a month spent, worked out by the server
+ * @function statistics
+ * @description Reads what the Statistics tab shows for a period and the categories picked, worked out by the server
  *
- * @param {string} month The month, as `YYYY-MM`
- * @returns {Promise<MonthFigures>} The figures
+ * @param {Period} period The span covered
+ * @param {string} anchor The month as `YYYY-MM` or the year as `YYYY`, unused for everything
+ * @param {readonly string[]} categories The categories picked, none for every category
+ * @returns {Promise<StatisticsFigures>} The figures
  */
-async function monthFigures(month: string): Promise<MonthFigures> {
-    return await fetchWithAuthentication(`/v1/budget/figures/month?month=${month}`, { method: 'GET' }, MonthFiguresSchema);
-}
+async function statistics(period: Period, anchor: string, categories: readonly string[]): Promise<StatisticsFigures> {
+    const params = new URLSearchParams({ period, categories: categories.join(',') });
 
-/**
- * @function analysisFigures
- * @description Reads what the Analysis tab shows, worked out by the server
- *
- * @returns {Promise<AnalysisFigures>} The figures
- */
-async function analysisFigures(): Promise<AnalysisFigures> {
-    return await fetchWithAuthentication('/v1/budget/figures/analysis', { method: 'GET' }, AnalysisFiguresSchema);
+    if (period !== 'all') {
+        params.set('anchor', anchor);
+    }
+
+    return await fetchWithAuthentication(`/v1/budget/figures/statistics?${params.toString()}`, { method: 'GET' }, StatisticsFiguresSchema);
 }
 
 /**
@@ -333,8 +331,7 @@ export default {
     deleteOperation,
     deleteEveryOperation,
     listOperations,
-    monthFigures,
-    analysisFigures,
+    statistics,
     suggestions,
     listTrash,
     restoreOperation,

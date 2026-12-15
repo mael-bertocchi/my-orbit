@@ -38,6 +38,7 @@ interface DateWords {
     shortMonths: string[]; /*!< Abbreviated month names, inside a date */
     weekdays: string[]; /*!< Abbreviated weekday names, Sunday first like `Date.getDay` */
     firstDay: string; /*!< How the first day of a month is written: 1st is 1er in French */
+    lowersMonths: boolean; /*!< Whether a month's name is written in lower case inside a sentence, as in French */
 }
 
 /**
@@ -49,13 +50,15 @@ const DATE_WORDS: Record<Language, DateWords> = {
         months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
         shortMonths: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
         weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        firstDay: '1'
+        firstDay: '1',
+        lowersMonths: false
     },
     fr: {
         months: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
         shortMonths: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
         weekdays: ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'],
-        firstDay: '1er'
+        firstDay: '1er',
+        lowersMonths: true
     }
 };
 
@@ -131,6 +134,32 @@ export function euro(amount: number): string {
 }
 
 /**
+ * @function signedEuro
+ * @description An amount with its sign, so a difference never rests on colour alone.
+ */
+export function signedEuro(amount: number): string {
+    const rounded = Math.round(amount);
+
+    if (rounded === 0) {
+        return euro(0);
+    }
+
+    return `${rounded > 0 ? '+' : '−'}${euro(Math.abs(amount))}`;
+}
+
+/**
+ * @function differenceColor
+ * @description How a difference with the period before reads: spending more red, spending less green.
+ */
+export function differenceColor(amount: number): string {
+    if (Math.round(amount) === 0) {
+        return 'text-ink';
+    }
+
+    return amount > 0 ? 'text-negative-text' : 'text-positive-text';
+}
+
+/**
  * @function euroPrecise
  * @description A euro amount to the cent: €1,234.50.
  */
@@ -168,6 +197,14 @@ export function percent(fraction: number): string {
  */
 export function monthTitle(date: Date): string {
     return dateWords().months[date.getMonth()] ?? '';
+}
+
+/**
+ * @function monthInSentence
+ * @description A month's name inside a sentence: November in English, novembre in French.
+ */
+export function monthInSentence(date: Date): string {
+    return dateWords().lowersMonths ? monthTitle(date).toLowerCase() : monthTitle(date);
 }
 
 /**

@@ -148,49 +148,34 @@ export const SpendingSchema = z.object({
 });
 
 /**
- * @constant DaySpendSchema
- * @description Zod schema for one day of a month against the same day of the month before: what it spent that day and
- * since the 1st, null for a day still to come.
+ * @constant PERIODS
+ * @description The spans the statistics cover: a month, a year, or everything since the first operation.
  */
-export const DaySpendSchema = z.object({
-    day: z.number().int(),
-    spent: z.number().nullable(),
-    total: z.number().nullable(),
-    previousTotal: z.number()
-});
+export const PERIODS = ['month', 'year', 'all'] as const;
 
 /**
- * @constant MonthFiguresSchema
- * @description Zod schema for what a month spent, and in the current month how it compares with what the past months
- * usually had by the same day.
+ * @constant StatisticsFiguresSchema
+ * @description Zod schema for what the Statistics tab shows for a period and the categories picked, as the server
+ * worked it out: what it spent against the period before by the same day, its evolution step by step (a day in a month,
+ * a month otherwise), its costliest operations and day, the weekdays and the way of paying, and the twelve months up to
+ * its end.
  */
-export const MonthFiguresSchema = SpendingSchema.extend({
-    month: z.string(),
+export const StatisticsFiguresSchema = SpendingSchema.extend({
+    period: z.enum(PERIODS),
+    from: z.string(),
+    to: z.string(),
+    isUnderWay: z.boolean(),
     today: z.string(),
+    dayCount: z.number().int(),
     operationCount: z.number().int(),
-    comparison: z.object({
-        referenceCount: z.number().int(),
-        current: SpendingSchema,
-        usual: SpendingSchema
-    }).nullable(),
-    days: z.array(DaySpendSchema)
-});
-
-/**
- * @constant AnalysisFiguresSchema
- * @description Zod schema for what the Analysis tab shows: the last twelve months and the habits of the last ninety
- * days, recurring operations left out.
- */
-export const AnalysisFiguresSchema = z.object({
-    today: z.string(),
-    months: z.array(SpendingSchema.extend({ month: z.string(), isCurrent: z.boolean() })),
-    habits: z.object({
-        since: z.string(),
-        weekdays: z.array(z.object({ weekday: z.number().int(), average: z.number() })),
-        online: z.number(),
-        inPerson: z.number(),
-        places: z.array(z.object({ place: PlaceReferenceSchema.nullable(), location: z.string().nullable(), spent: z.number(), count: z.number().int() }))
-    })
+    previous: z.object({ from: z.string(), to: z.string(), spent: z.number(), operationCount: z.number().int() }).nullable(),
+    points: z.array(z.object({ key: z.string(), spent: z.number().nullable(), total: z.number().nullable(), previousTotal: z.number().nullable() })),
+    largest: z.array(z.object({ id: z.string(), name: z.string(), day: z.string(), categoryId: z.string(), spent: z.number() })),
+    busiestDay: z.object({ day: z.string(), spent: z.number() }).nullable(),
+    weekdays: z.array(z.object({ weekday: z.number().int(), average: z.number() })),
+    online: z.number(),
+    inPerson: z.number(),
+    months: z.array(z.object({ month: z.string(), isCurrent: z.boolean(), spent: z.number() }))
 });
 
 /**
@@ -285,22 +270,22 @@ export type BudgetDocument = z.infer<typeof BudgetDocumentSchema>;
 export type OperationPage = z.infer<typeof OperationPageSchema>;
 
 /**
- * @type DaySpend
- * @description One day of a month against the same day of the month before.
+ * @type Period
+ * @description A span the statistics cover.
  */
-export type DaySpend = z.infer<typeof DaySpendSchema>;
+export type Period = (typeof PERIODS)[number];
 
 /**
- * @type MonthFigures
- * @description What a month spent, worked out by the server.
+ * @type StatisticsFigures
+ * @description What the Statistics tab shows for a period, as the server worked it out.
  */
-export type MonthFigures = z.infer<typeof MonthFiguresSchema>;
+export type StatisticsFigures = z.infer<typeof StatisticsFiguresSchema>;
 
 /**
- * @type AnalysisFigures
- * @description What the Analysis tab shows, worked out by the server.
+ * @type StatisticsPoint
+ * @description One step of the evolution curve.
  */
-export type AnalysisFigures = z.infer<typeof AnalysisFiguresSchema>;
+export type StatisticsPoint = StatisticsFigures['points'][number];
 
 /**
  * @type Suggestions

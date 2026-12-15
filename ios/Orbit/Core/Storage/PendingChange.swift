@@ -86,40 +86,55 @@ struct PendingOperations: Equatable {
     }
 
     /**
-     * @method spendingChange
-     * @description How the changes waiting move what a month spent, in all and per category, which the server's figures
-     * don't count yet: each operation as it now reads is added, and as the server holds it taken off
+     * @method signedOperations
+     * @description The operations the changes waiting move within some days and categories, which the server's figures
+     * don't count yet: each operation as it now reads, to add, and as the server holds it, to take off
      *
-     * @param month Any day of the month
-     * @returns The euros the month spent more, in all and per category, negative when it spent less
+     * @param from The first day, as `YYYY-MM-DD`
+     * @param to The last day, as `YYYY-MM-DD`
+     * @param categories The categories counted, none for every category
+     * @returns Each operation with 1 to add it or -1 to take it off
      */
-    func spendingChange(in month: Date) -> Spending {
-        var change = Spending(spent: 0, byCategory: [:])
-
-        for entry in entries.values {
-            for (operation, sign) in [(entry.current, 1.0), (entry.original, -1.0)] {
-                guard let operation, BudgetMath.isSameMonth(operation.date, month) else {
-                    continue
+    private func signedOperations(from: String, to: String, categories: [String]) -> [(operation: Operation, sign: Double)] {
+        entries.values.flatMap { entry in
+            [(entry.current, 1.0), (entry.original, -1.0)].compactMap { operation, sign -> (operation: Operation, sign: Double)? in
+                guard let operation, operation.day >= from, operation.day <= to, categories.isEmpty || categories.contains(operation.categoryId) else {
+                    return nil
                 }
-                change.spent += sign * operation.euroAmount
-                change.byCategory[operation.categoryId, default: 0] += sign * operation.euroAmount
+                return (operation, sign)
             }
         }
+    }
 
-        return change
+    /**
+     * @method spendingChange
+     * @description How the changes waiting move what some days spent, in all and per category, which the server's
+     * figures don't count yet
+     *
+     * @param from The first day, as `YYYY-MM-DD`
+     * @param to The last day, as `YYYY-MM-DD`
+     * @param categories The categories counted, none for every category
+     * @returns The euros spent more, in all and per category, negative when less was spent
+     */
+    func spendingChange(from: String, to: String, categories: [String] = []) -> Spending {
+        signedOperations(from: from, to: to, categories: categories).reduce(into: Spending(spent: 0, byCategory: [:])) { change, entry in
+            change.spent += entry.sign * entry.operation.euroAmount
+            change.byCategory[entry.operation.categoryId, default: 0] += entry.sign * entry.operation.euroAmount
+        }
     }
 
     /**
      * @method dailyChange
-     * @description How the changes waiting move what each day of a month spent, which the server's figures don't count
-     * yet: each operation as it now reads is added, and as the server holds it taken off
+     * @description How the changes waiting move what each of some days spent, which the server's figures don't count yet
      *
-     * @param month Any day of the month
-     * @returns The euros each day spent more, by day of the month, negative when it spent less
+     * @param from The first day, as `YYYY-MM-DD`
+     * @param to The last day, as `YYYY-MM-DD`
+     * @param categories The categories counted, none for every category
+     * @returns The euros each day spent more, by day as `YYYY-MM-DD`, negative when it spent less
      */
-    func dailyChange(in month: Date) -> [Int: Double] {
-        let added = BudgetMath.dailySpent(entries.values.compactMap(\.current), in: month)
-        let removed = BudgetMath.dailySpent(entries.values.compactMap(\.original), in: month)
-        return added.merging(removed.mapValues { -$0 }, uniquingKeysWith: +)
+    func dailyChange(from: String, to: String, categories: [String] = []) -> [String: Double] {
+        signedOperations(from: from, to: to, categories: categories).reduce(into: [String: Double]()) { change, entry in
+            change[entry.operation.day, default: 0] += entry.sign * entry.operation.euroAmount
+        }
     }
 }

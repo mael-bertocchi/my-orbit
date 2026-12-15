@@ -8,14 +8,11 @@ import { placeNameOf, withPlace, WITH_PLACE } from 'src/modules/budget/places/pl
 import { CurrencyCodeSchema } from 'src/modules/budget/rates/rates-models';
 import { rateToEuroOn } from 'src/modules/budget/rates/rates-service';
 import { LOGGED_TIME } from 'src/modules/budget/recurring/recurring-service';
-import { StoredCategoryLimitsSchema } from 'src/modules/budget/state/state-models';
-import { DEFAULT_MONTHLY_LIMIT } from 'src/modules/budget/state/state-service';
 import type { CatalogDetails, CatalogTitle } from 'src/modules/watchlist/catalog/catalog-models';
 import { MediaTypeSchema } from 'src/modules/watchlist/catalog/catalog-models';
 import { searchCatalog, titleDetails } from 'src/modules/watchlist/catalog/catalog-service';
 import { addEntry, updateEntry } from 'src/modules/watchlist/entries/entries-service';
 import type { Variables } from 'src/plugins/environment';
-import { OWNER_ID } from 'src/plugins/identity';
 import type { Maybe, Perhaps } from 'src/shared/models';
 import { RequestError } from 'src/shared/models';
 import { instantAt } from 'src/shared/owner-day';
@@ -261,14 +258,14 @@ const MonthSummarySchema = z.object({
 
 /**
  * @constant monthSummary
- * @description Sums up one month: the budget, what was spent, and each category against its limit.
+ * @description Sums up one month: what was spent, in all and per category.
  */
 export const monthSummary: ServerTool = {
     isReadOnly: true,
     isDestructive: false,
     declaration: {
         name: 'budget_month_summary',
-        description: 'Sums up one month of the budget: the monthly budget, what was spent in euros, what is left, and each category\'s spending against its limit.',
+        description: 'Sums up one month of the budget: what was spent in euros, how many operations, and what each category spent.',
         parameters: {
             type: 'object',
             properties: {
@@ -285,29 +282,22 @@ export const monthSummary: ServerTool = {
         }
 
         const { start, end } = monthBounds(parsed.data.month);
-        const [rows, categories, frozen, state] = await Promise.all([
+        const [rows, categories] = await Promise.all([
             context.prisma.budgetOperation.findMany({ where: { deletedAt: null, day: { gte: start, lt: end } } }),
-            context.prisma.budgetCategory.findMany({ orderBy: { position: 'asc' } }),
-            context.prisma.budgetHistory.findUnique({ where: { month: parsed.data.month } }),
-            context.prisma.budgetState.findUnique({ where: { id: OWNER_ID } })
+            context.prisma.budgetCategory.findMany({ orderBy: { position: 'asc' } })
         ]);
-        const limits = frozen !== null ? StoredCategoryLimitsSchema.parse(frozen.categoryLimits) : Object.fromEntries(categories.map((category) => [category.id, category.monthlyLimit]));
-        const monthlyLimit = frozen?.monthlyLimit ?? state?.monthlyLimit ?? DEFAULT_MONTHLY_LIMIT;
         const { spent: total, byCategory } = spendingOf(rows);
         const ids = new Set([...categories.map((category) => category.id), ...Object.keys(byCategory)]);
 
         return {
             result: {
                 month: parsed.data.month,
-                monthlyLimit,
                 spentEuros: euros(total),
-                leftEuros: euros(monthlyLimit - total),
                 operationCount: rows.length,
                 categories: [...ids].map((id) => ({
                     id,
                     name: categories.find((category) => category.id === id)?.name ?? id,
-                    spentEuros: euros(byCategory[id] ?? 0),
-                    limitEuros: limits[id] ?? 0
+                    spentEuros: euros(byCategory[id] ?? 0)
                 }))
             }
         };
@@ -581,7 +571,7 @@ export const listCategories: ServerTool = {
     isDestructive: false,
     declaration: {
         name: 'budget_list_categories',
-        description: 'Lists the budget\'s categories: their id, name and monthly limit in euros. Every operation belongs to one of them.',
+        description: 'Lists the budget\'s categories: their id and name. Every operation belongs to one of them.',
         parameters: {
             type: 'object',
             properties: {}
@@ -590,7 +580,7 @@ export const listCategories: ServerTool = {
     run: async (context: ToolContext): Promise<ToolOutcome> => {
         const categories = await context.prisma.budgetCategory.findMany({ orderBy: { position: 'asc' } });
 
-        return { result: { categories: categories.map((category) => ({ id: category.id, name: category.name, limitEuros: category.monthlyLimit })) } };
+        return { result: { categories: categories.map((category) => ({ id: category.id, name: category.name })) } };
     }
 };
 

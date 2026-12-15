@@ -114,7 +114,7 @@ enum DebugSeed {
 /**
  * @type DemoFigures
  * @description What the server would answer the demonstration, worked out from its sample operations: the pages of
- * History, each month's figures, and the months of the Analysis tab, without the comparison with usual or the habits
+ * History and the figures of the Statistics tab, without the period before
  */
 @MainActor
 enum DemoFigures {
@@ -163,59 +163,71 @@ enum DemoFigures {
     }
 
     /**
-     * @method days
-     * @description Each day of a month, what it spent that day and since the 1st, against the month before by the same
-     * day, the days still to come left without a figure, as the server works it out
+     * @method steps
+     * @description The keys of the curve's steps: each day of the month, each month of the year, or each month from the
+     * first operation's to the current one
+     *
+     * @param period The span covered
+     * @param start The period's first day
+     * @param end The period's last day
+     * @returns The keys, the first step first
+     */
+    private static func steps(_ period: StatisticsPeriod, start: Date, end: Date) -> [String] {
+        guard period != .month else {
+            return (0..<BudgetMath.daysIn(start)).compactMap { BudgetMath.calendar.date(byAdding: .day, value: $0, to: start) }.map { ExchangeRates.day(from: $0) }
+        }
+        let count = (BudgetMath.calendar.dateComponents([.month], from: start, to: end).month ?? 0) + 1
+        return (0..<max(1, count)).map { BudgetMath.monthKey(BudgetMath.shiftMonth(start, by: $0)) }
+    }
+
+    /**
+     * @method statistics
+     * @description What a period spent, without the period before, as the server works it out
      *
      * @param operations The sample operations
-     * @param month Any day of the month
-     * @returns The days, the 1st first
+     * @param period The span covered
+     * @param anchor The month as `YYYY-MM` or the year as `YYYY` it covers, nil for everything
+     * @param categories The categories counted, none for every category
+     * @returns The figures
      */
-    private static func days(_ operations: [Operation], month: Date) -> [MonthFigures.Day] {
-        let current = BudgetMath.dailySpent(operations, in: month)
-        let previous = BudgetMath.dailySpent(operations, in: BudgetMath.shiftMonth(month, by: -1))
-        let lastDay = BudgetMath.isSameMonth(month, .now) ? BudgetMath.calendar.component(.day, from: .now) : BudgetMath.daysIn(month)
+    static func statistics(_ operations: [Operation], period: StatisticsPeriod, anchor: String?, categories: [String]) -> StatisticsFigures {
+        let today = ExchangeRates.day(from: .now)
+        let counted = operations.filter { categories.isEmpty || categories.contains($0.categoryId) }
+        let first = BudgetMath.monthStart(counted.map(\.date).min() ?? .now)
+        let start: Date = switch period {
+        case .month: BudgetMath.date(ofKey: anchor ?? "") ?? BudgetMath.monthStart(.now)
+        case .year: BudgetMath.date(ofKey: (anchor ?? "") + "-01") ?? BudgetMath.monthStart(.now)
+        case .all: first
+        }
+        let next = period == .month ? BudgetMath.shiftMonth(start, by: 1) : period == .year ? BudgetMath.shiftMonth(start, by: 12) : BudgetMath.shiftMonth(.now, by: 1)
+        let end = BudgetMath.calendar.date(byAdding: .day, value: -1, to: next) ?? start
+        let from = ExchangeRates.day(from: start)
+        let to = min(ExchangeRates.day(from: end), today)
+        let inPeriod = counted.filter { $0.day >= from && $0.day <= to }
+        let spent = spending(inPeriod)
         var total = 0.0
-        var previousTotal = 0.0
-        return (1...BudgetMath.daysIn(month)).map { day in
-            total += current[day] ?? 0
-            previousTotal += previous[day] ?? 0
-            let isGone = day <= lastDay
-            return MonthFigures.Day(day: day, spent: isGone ? current[day] ?? 0 : nil, total: isGone ? total : nil, previousTotal: previousTotal)
+        let points = steps(period, start: start, end: end).map { key in
+            let stepSpent = inPeriod.filter { $0.day.hasPrefix(key) }.reduce(0) { $0 + $1.euroAmount }
+            total += stepSpent
+            let isGone = key <= String(to.prefix(key.count))
+            return StatisticsFigures.Point(key: key, spent: isGone ? stepSpent : nil, total: isGone ? total : nil, previousTotal: nil)
         }
-    }
-
-    /**
-     * @method month
-     * @description What a month spent
-     *
-     * @param operations The sample operations
-     * @param month Any day of the month
-     * @returns The figures
-     */
-    static func month(_ operations: [Operation], month: Date) -> MonthFigures {
-        let inMonth = operations.filter { BudgetMath.isSameMonth($0.date, month) }
-        let spent = spending(inMonth)
-        return MonthFigures(month: BudgetMath.monthKey(month), operationCount: inMonth.count, spent: spent.spent, byCategory: spent.byCategory, comparison: nil, days: days(operations, month: month))
-    }
-
-    /**
-     * @method analysis
-     * @description What each month spent, from the first sample operation's to the current one
-     *
-     * @param operations The sample operations
-     * @returns The figures
-     */
-    static func analysis(_ operations: [Operation]) -> AnalysisFigures {
-        let current = BudgetMath.monthStart(.now)
-        let first = BudgetMath.monthStart(operations.map(\.date).min() ?? .now)
-        let count = max(1, (BudgetMath.calendar.dateComponents([.month], from: first, to: current).month ?? 0) + 1)
-        let months = (0..<count).map { BudgetMath.shiftMonth(first, by: $0) }.map { month in
-            let spent = spending(operations.filter { BudgetMath.isSameMonth($0.date, month) })
-            return AnalysisFigures.Month(month: BudgetMath.monthKey(month), isCurrent: month == current, spent: spent.spent, byCategory: spent.byCategory)
+        let byDay = Dictionary(grouping: inPeriod, by: \.day).mapValues { $0.reduce(0) { $0 + $1.euroAmount } }
+        let busiest = byDay.max { $0.value < $1.value }.map { StatisticsFigures.DayTotal(day: $0.key, spent: $0.value) }
+        let largest = inPeriod.sorted { $0.euroAmount > $1.euroAmount }.prefix(5).map { StatisticsFigures.LargestOperation(id: $0.id, name: $0.name, day: $0.day, categoryId: $0.categoryId, spent: $0.euroAmount) }
+        let dayCount = (BudgetMath.calendar.dateComponents([.day], from: start, to: BudgetMath.date(ofKey: to) ?? start).day ?? 0) + 1
+        let weeks = max(1, Double(dayCount) / 7)
+        let habitual = inPeriod.filter { $0.recurringId == nil }
+        let weekdays = [2, 3, 4, 5, 6, 7, 1].map { weekday in
+            StatisticsFigures.Weekday(weekday: weekday - 1, average: habitual.filter { BudgetMath.calendar.component(.weekday, from: $0.date) == weekday }.reduce(0) { $0 + $1.euroAmount } / weeks)
         }
-        let habits = AnalysisFigures.Habits(since: ExchangeRates.day(from: .now), weekdays: [], online: 0, inPerson: 0, places: [])
-        return AnalysisFigures(months: months, habits: habits)
+        let lastMonth = BudgetMath.date(ofKey: to) ?? .now
+        let months = (0..<12).map { BudgetMath.shiftMonth(lastMonth, by: $0 - 11) }.map { month in
+            StatisticsFigures.Month(month: BudgetMath.monthKey(month), isCurrent: BudgetMath.isSameMonth(month, .now), spent: spending(counted.filter { BudgetMath.isSameMonth($0.date, month) }).spent)
+        }
+        let online = habitual.filter(\.isOnline).reduce(0) { $0 + $1.euroAmount }
+        let inPerson = habitual.filter { !$0.isOnline }.reduce(0) { $0 + $1.euroAmount }
+        return StatisticsFigures(period: period, from: from, to: to, isUnderWay: to != ExchangeRates.day(from: end), today: today, dayCount: dayCount, operationCount: inPeriod.count, spent: spent.spent, byCategory: spent.byCategory, previous: nil, points: points, largest: Array(largest), busiestDay: busiest, weekdays: weekdays, online: online, inPerson: inPerson, months: months)
     }
 }
 #endif

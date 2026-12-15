@@ -84,19 +84,6 @@ struct DayRange: Hashable {
     }
 
     /**
-     * @constructor init
-     * @description Every day of a month
-     *
-     * @param month Any date in the month
-     */
-    init(month: Date) {
-        let start = BudgetMath.monthStart(month)
-        let next = BudgetMath.shiftMonth(start, by: 1)
-        let end = BudgetMath.calendar.date(byAdding: .day, value: -1, to: next) ?? start
-        self.init(start, end)
-    }
-
-    /**
      * @method isSingleDay
      * @description Whether it spans a single day
      */
@@ -205,7 +192,7 @@ struct HistoryView: View {
     private var headerBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center) {
-                ScreenTitle(String(appLocalized: "History"))
+                ScreenTitle(String(appLocalized: "Operations"))
                 Spacer(minLength: 12)
                 HeaderAddButton {
                     preferences.tap()

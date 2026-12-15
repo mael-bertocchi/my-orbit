@@ -2,7 +2,7 @@ import SwiftUI
 
 /**
  * @class TrashSheet
- * @description The sheet listing the deleted operations, which stay out of the budget until restored
+ * @description The sheet listing the deleted operations, which stay out of the statistics until restored
  */
 struct TrashSheet: View {
     @Environment(LocalStore.self) private var store /*!< The budget, for the categories */
@@ -24,7 +24,7 @@ struct TrashSheet: View {
                 SheetHeader(title: String(appLocalized: "Trash")) { dismiss() }
                     .padding(.bottom, 12)
 
-                Text("Deleted operations stay here, out of the budget, until you restore them.")
+                Text("Deleted operations stay here, out of the statistics, until you restore them.")
                     .font(Theme.font(12))
                     .foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)

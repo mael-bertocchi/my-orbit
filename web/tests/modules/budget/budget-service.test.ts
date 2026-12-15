@@ -22,6 +22,8 @@ describe('budgetService', () => {
         await budgetService.deleteMonth('2026-09');
         await budgetService.getRates();
         await budgetService.getRatesOn('2026-10-12');
+        await budgetService.statistics('month', '2026-12', ['coffee', 'bar']);
+        await budgetService.statistics('all', '2026-12', []);
 
         const calls = vi.mocked(fetchWithAuthentication).mock.calls;
 
@@ -36,7 +38,9 @@ describe('budgetService', () => {
             ['/v1/budget/history/2026-09', 'PUT'],
             ['/v1/budget/history/2026-09', 'DELETE'],
             ['/v1/budget/rates', 'GET'],
-            ['/v1/budget/rates/2026-10-12', 'GET']
+            ['/v1/budget/rates/2026-10-12', 'GET'],
+            ['/v1/budget/figures/statistics?period=month&categories=coffee%2Cbar&anchor=2026-12', 'GET'],
+            ['/v1/budget/figures/statistics?period=all&categories=', 'GET']
         ]);
 
         const created = calls[1]?.[1].body;
