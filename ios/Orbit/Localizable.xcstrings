@@ -37,26 +37,6 @@
         }
       }
     },
-    "%lld in %@" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld en %@"
-          }
-        }
-      }
-    },
-    "%lld in %@ by this date" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld en %@ à cette date"
-          }
-        }
-      }
-    },
     "1 category" : {
       "localizations" : {
         "fr" : {
@@ -613,6 +593,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retour haptique"
+          }
+        }
+      }
+    },
+    "in all" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "au total"
           }
         }
       }

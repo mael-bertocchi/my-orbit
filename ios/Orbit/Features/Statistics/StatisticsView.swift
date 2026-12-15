@@ -210,7 +210,7 @@ struct StatisticsView: View {
         SectionNote(text: String(appLocalized: "The period in four figures."))
             .padding(.top, 4)
             .padding(.bottom, 10)
-        GlanceCard(figures: figures, spent: total.spent, previousName: previousName(figures))
+        GlanceCard(figures: figures, spent: total.spent)
 
         if !figures.largest.isEmpty {
             SectionLabel(String(appLocalized: "Largest expenses"))
@@ -607,13 +607,12 @@ private struct ShareRow: View {
 
 /**
  * @class GlanceCard
- * @description A few figures of the period, as rows like the largest expenses': how many operations, against the period
- * before, what a day and an operation cost on average, and the day that cost the most
+ * @description A few figures of the period, as rows like the largest expenses': how many operations in all, what a
+ * day and an operation cost on average, and the day that cost the most
  */
 private struct GlanceCard: View {
     let figures: StatisticsFigures /*!< The figures */
     let spent: Double /*!< What the period spent */
-    let previousName: String? /*!< The period before's name inside a sentence, nil without one */
 
     /**
      * @method body
@@ -621,7 +620,7 @@ private struct GlanceCard: View {
      */
     var body: some View {
         VStack(spacing: 0) {
-            row(symbol: "receipt", label: String(appLocalized: "Operations"), value: "\(figures.operationCount)", note: previousCount)
+            row(symbol: "receipt", label: String(appLocalized: "Operations"), value: "\(figures.operationCount)", note: String(appLocalized: "in all"))
             RowDivider()
             row(symbol: "calendar", label: String(appLocalized: "A day"), value: figures.dayCount > 0 ? Formatting.euro(spent / Double(figures.dayCount)) : "•", note: String(appLocalized: "on average"))
             RowDivider()
@@ -666,17 +665,6 @@ private struct GlanceCard: View {
         .padding(.vertical, 10)
         .padding(.horizontal, 14)
         .accessibilityElement(children: .combine)
-    }
-
-    /**
-     * @method previousCount
-     * @description How many operations the period before had, to the same day while the period is under way
-     */
-    private var previousCount: String? {
-        guard let previous = figures.previous, let previousName else {
-            return nil
-        }
-        return figures.isUnderWay ? String(appLocalized: "\(previous.operationCount) in \(previousName) by this date") : String(appLocalized: "\(previous.operationCount) in \(previousName)")
     }
 }
 

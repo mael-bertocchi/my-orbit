@@ -349,13 +349,12 @@ function FigureComponent(props: FigureComponentProps): JSX.Element {
  * @description What the glance card shows
  */
 interface GlanceCardComponentProps {
-    shown: ShownPeriod; /*!< The period shown */
     figures: StatisticsFigures; /*!< Its figures */
 }
 
 /**
  * @function GlanceCardComponent
- * @description The period in four figures: how many operations against the period before, what a day and an operation
+ * @description The period in four figures: how many operations in all, what a day and an operation
  * cost on average, and the day that cost the most.
  *
  * @param {GlanceCardComponentProps} props The properties of the component
@@ -363,16 +362,14 @@ interface GlanceCardComponentProps {
 function GlanceCardComponent(props: GlanceCardComponentProps): JSX.Element {
     const { figures } = props;
     const hasOperations = figures.operationCount > 0;
-    const previous = figures.previous;
     const busiest = figures.busiestDay;
-    const count = previous !== null ? t(figures.isUnderWay ? 'stats.previousCountSameDay' : 'stats.previousCount', { count: String(previous.operationCount), period: previousName(props.shown) }) : undefined;
 
     return (
         <section className='card p-6 sm:p-8'>
             <h2 className='text-[20px] font-semibold tracking-tight'>{t('stats.glance')}</h2>
             <p className='mt-1 text-[13px] text-ink-secondary'>{t('stats.glanceNote')}</p>
             <div className='mt-3'>
-                <FigureComponent icon={Receipt} label={t('stats.operations')} value={String(figures.operationCount)} note={count} />
+                <FigureComponent icon={Receipt} label={t('stats.operations')} value={String(figures.operationCount)} note={t('stats.inAll')} />
                 <FigureComponent icon={CalendarDays} label={t('stats.perDay')} value={hasOperations ? euro(figures.spent / Math.max(1, figures.dayCount)) : '•'} note={t('stats.onAverage')} />
                 <FigureComponent icon={Tag} label={t('stats.perOperation')} value={hasOperations ? euro(figures.spent / figures.operationCount) : '•'} note={t('stats.onAverage')} />
                 <FigureComponent icon={Flame} label={t('stats.busiestDay')} value={busiest !== null ? euro(busiest.spent) : '•'} note={busiest !== null ? dayShort(dateOf(busiest.day)) : undefined} />
@@ -538,7 +535,7 @@ function StatisticsContentComponent(props: StatisticsContentComponentProps): JSX
                 <SplitCardComponent figures={props.figures} shares={shares} />
             </div>
             <div className='mt-5 grid grid-cols-1 gap-5 md:grid-cols-2 wide:grid-cols-3'>
-                <GlanceCardComponent shown={props.shown} figures={props.figures} />
+                <GlanceCardComponent figures={props.figures} />
                 <LargestCardComponent figures={props.figures} categories={document.categories} />
                 <HabitsCardComponent figures={props.figures} />
             </div>
