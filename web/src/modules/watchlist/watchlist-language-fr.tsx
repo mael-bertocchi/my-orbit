@@ -6,17 +6,17 @@ import type { WatchlistMessages } from 'modules/watchlist/watchlist-language-en'
  * line of the word it follows, and inside French quotes.
  */
 export const watchlistFr: WatchlistMessages = {
-    'watchlist.appName': 'Watchlist',
+    'watchlist.appName': 'Ma liste',
     'watchlist.appSummary': 'Films et séries à voir, notés une fois vus',
 
-    'watchlist.eyebrow': 'Watchlist',
+    'watchlist.eyebrow': 'Ma liste',
     'watchlist.toWatch': 'À voir',
     'watchlist.watched': 'Vus',
     'watchlist.toWatchTitle': 'À voir',
     'watchlist.watchedTitle': 'Vus',
     'watchlist.add': 'Nouveau titre',
     'watchlist.addFirst': 'Trouver un film ou une série',
-    'watchlist.loadFailed': 'Votre watchlist n’a pas pu être chargée',
+    'watchlist.loadFailed': 'Votre liste n’a pas pu être chargée',
     'watchlist.tryAgain': 'Réessayer',
 
     'watchlist.countOne': '{count} titre',
@@ -73,12 +73,12 @@ export const watchlistFr: WatchlistMessages = {
     'watchlist.editReview': 'Modifier l’avis',
     'watchlist.watchAgain': 'Remettre à voir',
     'watchlist.remove': 'Retirer',
-    'watchlist.confirmRemove': 'Retirer de votre watchlist ?',
+    'watchlist.confirmRemove': 'Retirer de votre liste ?',
     'watchlist.removeMessage': 'Votre note et votre commentaire seront aussi supprimés.',
     'watchlist.added': '« {title} » est dans la liste.',
     'watchlist.removed': '« {title} » n’est plus dans la liste.',
     'watchlist.backOnList': '« {title} » est de nouveau à voir.',
-    'watchlist.alreadyAdded': 'Ce titre est déjà dans votre watchlist.',
+    'watchlist.alreadyAdded': 'Ce titre est déjà dans votre liste.',
     'watchlist.yourRating': 'Votre note',
     'watchlist.clearRating': 'Effacer',
     'watchlist.comment': 'Commentaire',

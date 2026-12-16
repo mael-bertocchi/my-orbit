@@ -6,7 +6,7 @@ import type { BudgetMessages } from 'modules/budget/budget-language-en';
  * on the line of the word it follows.
  */
 export const budgetFr: BudgetMessages = {
-    'budget.appName': 'Dépenses',
+    'budget.appName': 'Mes dépenses',
     'budget.appSummary': 'Opérations et statistiques',
 
     'navigation.statistics': 'Statistiques',
@@ -149,7 +149,7 @@ export const budgetFr: BudgetMessages = {
 
     'settings.eyebrow': 'Réglages',
     'settings.title': 'Préférences',
-    'settings.budget': 'Dépenses',
+    'settings.budget': 'Mes dépenses',
     'settings.defaultCurrency': 'Devise par défaut',
     'settings.exchangeRates': 'Taux de change',
     'settings.markup': 'Inclut la marge de {markup} que votre banque ajoute au taux de référence.',
