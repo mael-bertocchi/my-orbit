@@ -182,6 +182,7 @@ export const budgetFr: BudgetMessages = {
     'category.fun': 'Loisirs',
     'category.selfcare': 'Bien-être',
     'category.school': 'Étude',
+    'category.housing': 'Logement',
     'category.administrative': 'Divers',
     'category.telecom': 'Télécom',
     'category.uncategorized': 'Sans catégorie',

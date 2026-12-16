@@ -16,6 +16,7 @@ export const DEFAULT_CATEGORIES: readonly Category[] = [
     { id: 'selfcare', name: 'Selfcare', symbol: 'cross.case', colorHex: 0xff8a5c, monthlyLimit: 80 },
     { id: 'school', name: 'Study', symbol: 'graduationcap', colorHex: 0xffd166, monthlyLimit: 120 },
     { id: 'telecom', name: 'Telecom', symbol: 'wifi', colorHex: 0x7b8cff, monthlyLimit: 60 },
+    { id: 'housing', name: 'Housing', symbol: 'house', colorHex: 0xc8895a, monthlyLimit: 0 },
     { id: 'administrative', name: 'Miscellaneous', symbol: 'ellipsis', colorHex: 0x6b7a90, monthlyLimit: 50 }
 ];
 
