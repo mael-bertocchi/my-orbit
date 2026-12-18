@@ -187,7 +187,7 @@ export default fp(async function (fastify: FastifyInstance): Promise<void> {
         }
     };
 
-    const origin = fastify.variables.IDENTITY_ORIGIN;
+    const origin = fastify.variables.ALLOWED_ORIGIN;
 
     fastify.decorate('identity', {
         relyingParty: { id: new URL(origin).hostname, name: 'Orbit', origin },

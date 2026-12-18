@@ -14,36 +14,20 @@ import { firstHeader } from 'src/shared/public-origin';
 const PREFLIGHT_CACHE = 10 * 60;
 
 /**
- * @function allowedOrigins
- * @description The web origins allowed to call the API from a browser, read from the comma-separated `CORS_ORIGIN`.
- *
- * @param {string} value The variable's value.
- *
- * @returns {string[]} The origins, none when the variable is empty.
- */
-export function allowedOrigins(value: string): string[] {
-    return value.split(',').map((origin) => origin.trim().replace(/\/+$/, '')).filter((origin) => origin !== '');
-}
-
-/**
  * @function securityPlugin
  * @description Registers security-related plugins such as Helmet, CORS and rate limiting. CORS only opens the API to the
- * origins listed in `CORS_ORIGIN` (the portal's) and to nothing at all when it is empty; the app isn't a browser and
- * needs none. It is registered before the rate limit so a refused request still reaches the page readable.
+ * portal's origin, `ALLOWED_ORIGIN`. It is registered before the rate limit so a refused request still reaches the
+ * page readable.
  */
 export default fp(async function (fastify: FastifyInstance): Promise<void> {
     await fastify.register(fastifyHelmet);
 
-    const origins = allowedOrigins(fastify.variables.CORS_ORIGIN);
-
-    if (origins.length > 0) {
-        await fastify.register(fastifyCors, {
-            origin: origins,
-            methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-            allowedHeaders: ['Authorization', 'Content-Type', 'X-Time-Zone'],
-            maxAge: PREFLIGHT_CACHE
-        });
-    }
+    await fastify.register(fastifyCors, {
+        origin: [fastify.variables.ALLOWED_ORIGIN],
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+        allowedHeaders: ['Authorization', 'Content-Type', 'X-Time-Zone'],
+        maxAge: PREFLIGHT_CACHE
+    });
 
     await fastify.register(fastifyRateLimit, {
         timeWindow: '1 minute',

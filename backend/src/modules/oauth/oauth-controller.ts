@@ -74,7 +74,7 @@ function serverMetadata(request: FastifyRequest, reply: FastifyReply): void {
 
     reply.status(StatusCodes.OK).send({
         issuer: origin,
-        authorization_endpoint: `${request.server.variables.IDENTITY_ORIGIN}/authorize`,
+        authorization_endpoint: `${request.server.variables.ALLOWED_ORIGIN}/authorize`,
         token_endpoint: `${origin}/oauth/token`,
         registration_endpoint: `${origin}/oauth/register`,
         scopes_supported: [SCOPE],

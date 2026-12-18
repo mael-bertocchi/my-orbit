@@ -189,7 +189,7 @@ async function buildApp(enrollmentToken = TOKEN): Promise<TestApp> {
     app.setSerializerCompiler(serializerCompiler);
 
     await app.register(fp((instance, _options, done) => {
-        instance.decorate('variables', testVariables({ IDENTITY_ORIGIN: ORIGIN, IDENTITY_OWNER_NAME: 'Maël', IDENTITY_ENROLLMENT_TOKEN: enrollmentToken }));
+        instance.decorate('variables', testVariables({ ALLOWED_ORIGIN: ORIGIN, IDENTITY_OWNER_NAME: 'Maël', IDENTITY_ENROLLMENT_TOKEN: enrollmentToken }));
         done();
     }, { name: 'environment' }));
     await app.register(fp((instance, _options, done) => {

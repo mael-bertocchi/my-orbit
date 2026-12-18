@@ -95,7 +95,7 @@ npm install
 cp .env.example .env
 ```
 
-Fill in `DATABASE_URL`, set the portal's origin in `IDENTITY_ORIGIN` (passkeys are bound to its host name) and your name in `IDENTITY_OWNER_NAME`, set a long random `JWT_SECRET` (≥ 32 chars), and list the portal's origin in `CORS_ORIGIN` too (comma-separated if there are several; leave it empty to allow no browser origin at all, since the iOS app doesn't need it). To create your first passkey, also set `IDENTITY_ENROLLMENT_TOKEN`, and for the watchlist's catalog, `WATCHLIST_TMDB_TOKEN` (both below). Locally, the portal runs at `http://localhost:5173`, which passkeys accept as a secure origin.
+Fill in `DATABASE_URL`, set the portal's origin in `ALLOWED_ORIGIN` (the only browser origin CORS lets through, and the host name every passkey is bound to) and your name in `IDENTITY_OWNER_NAME`, set a long random `JWT_SECRET` (≥ 32 chars). To create your first passkey, also set `IDENTITY_ENROLLMENT_TOKEN`, and for the watchlist's catalog, `WATCHLIST_TMDB_TOKEN` (both below). Locally, the portal runs at `http://localhost:5173`, which passkeys accept as a secure origin.
 
 3. Apply the database migrations
 
@@ -116,11 +116,11 @@ The API is live; verify it with `GET /v1/health`.
 There is one account, and the only way in is a **passkey**: kept in your password manager, unlocked with Face ID or Touch ID, impossible to phish because it only signs for the portal's own site.
 
 ```bash
-IDENTITY_ORIGIN="https://my-orbit.mael-bertocchi.fr"
+ALLOWED_ORIGIN="https://orbit.mael-bertocchi.fr"
 IDENTITY_OWNER_NAME="Maël"
 ```
 
-Every passkey is bound to the host of `IDENTITY_ORIGIN`, and the server only accepts answers signed there, with the device's own check passed (user verification). Each challenge it hands out is single-use and lapses after five minutes. A signed answer gets a short-lived access token plus a long-lived refresh token whose session is persisted, so logout and rotation are real.
+Every passkey is bound to the host of `ALLOWED_ORIGIN`, and the server only accepts answers signed there, with the device's own check passed (user verification). Each challenge it hands out is single-use and lapses after five minutes. A signed answer gets a short-lived access token plus a long-lived refresh token whose session is persisted, so logout and rotation are real.
 
 **The first passkey.** Generate a long random token and set it, then redeploy:
 

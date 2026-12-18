@@ -94,7 +94,7 @@ npm install
 cp .env.example .env
 ```
 
-In development the page calls its own origin, and the development server forwards `/v1` to `API_URL` (`http://localhost:8080` by default), so no CORS setup is needed locally. Set the backend's `IDENTITY_ORIGIN` to `http://localhost:5173`: passkeys accept `localhost` as a secure origin, so Safari can create and use one there.
+In development the page calls its own origin, and the development server forwards `/v1` to `API_URL` (`http://localhost:8080` by default), so no CORS setup is needed locally. Set the backend's `ALLOWED_ORIGIN` to `http://localhost:5173`: passkeys accept `localhost` as a secure origin, so Safari can create and use one there.
 
 3. Start it
 
@@ -122,6 +122,6 @@ The API's origin is given at build time, as the build argument `VITE_API_URL` (i
 docker build -f .docker/Dockerfile --build-arg VITE_API_URL=https://my-orbit-api.mael-bertocchi.fr -t my-orbit-web .
 ```
 
-The page calls that API from the browser. The backend lets it through with CORS, so its `CORS_ORIGIN` must list the page's origin (`https://my-orbit.mael-bertocchi.fr`), and its `IDENTITY_ORIGIN` must be that origin too, or no passkey will be accepted.
+The page calls that API from the browser. The backend lets it through with CORS, so its `ALLOWED_ORIGIN` must be the page's origin (`https://orbit.mael-bertocchi.fr`), or neither the API nor the passkeys will accept it.
 
 The page is served with a strict Content-Security-Policy and kept out of search engines.

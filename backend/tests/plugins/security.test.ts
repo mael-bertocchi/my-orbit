@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import Fastify from 'fastify';
 import fp from 'fastify-plugin';
-import securityPlugin, { allowedOrigins } from 'src/plugins/security';
+import securityPlugin from 'src/plugins/security';
 import { describe, expect, it } from 'vitest';
 
 import { testVariables } from '../support/variables';
@@ -16,11 +16,11 @@ const WEB = 'https://budget.example.fr';
  * @function makeServer
  * @description A server with the security plugin, a stand-in environment and one route.
  */
-async function makeServer(corsOrigin: string): Promise<FastifyInstance> {
+async function makeServer(): Promise<FastifyInstance> {
     const fastify = Fastify();
 
     await fastify.register(fp((instance, _options, done) => {
-        instance.decorate('variables', testVariables({ CORS_ORIGIN: corsOrigin }));
+        instance.decorate('variables', testVariables({ ALLOWED_ORIGIN: WEB }));
         done();
     }, { name: 'environment' }));
     await fastify.register(securityPlugin);
@@ -32,16 +32,9 @@ async function makeServer(corsOrigin: string): Promise<FastifyInstance> {
     return await fastify;
 }
 
-describe('allowedOrigins', () => {
-    it('reads a comma-separated list, trimming spaces and trailing slashes', () => {
-        expect(allowedOrigins(' https://a.fr/ , https://b.fr ')).toEqual(['https://a.fr', 'https://b.fr']);
-        expect(allowedOrigins('')).toEqual([]);
-    });
-});
-
 describe('CORS', () => {
     it('answers the web interface’s preflight', async () => {
-        const fastify = await makeServer(WEB);
+        const fastify = await makeServer();
         const response = await fastify.inject({
             method: 'OPTIONS',
             url: '/v1/budget/state',
@@ -56,22 +49,15 @@ describe('CORS', () => {
     });
 
     it('lets the web interface read a response', async () => {
-        const fastify = await makeServer(WEB);
+        const fastify = await makeServer();
         const response = await fastify.inject({ method: 'GET', url: '/v1/budget/state', headers: { Origin: WEB } });
 
         expect(response.headers['access-control-allow-origin']).toBe(WEB);
     });
 
     it('opens nothing to any other site', async () => {
-        const fastify = await makeServer(WEB);
+        const fastify = await makeServer();
         const response = await fastify.inject({ method: 'GET', url: '/v1/budget/state', headers: { Origin: 'https://evil.example' } });
-
-        expect(response.headers['access-control-allow-origin']).toBeUndefined();
-    });
-
-    it('stays closed when no origin is configured', async () => {
-        const fastify = await makeServer('');
-        const response = await fastify.inject({ method: 'GET', url: '/v1/budget/state', headers: { Origin: WEB } });
 
         expect(response.headers['access-control-allow-origin']).toBeUndefined();
     });
@@ -79,7 +65,7 @@ describe('CORS', () => {
 
 describe('rate limit', () => {
     it('counts each visitor Cloudflare saw apart, so one can\'t use up another\'s tries', async () => {
-        const fastify = await makeServer(WEB);
+        const fastify = await makeServer();
         const flood = Array.from({ length: 120 }, async () => await fastify.inject({ method: 'GET', url: '/v1/budget/state', headers: { 'cf-connecting-ip': '203.0.113.7' } }));
 
         await Promise.all(flood);
