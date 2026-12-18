@@ -185,10 +185,13 @@ export function rate(value: number): string {
 
 /**
  * @function percent
- * @description A fraction as a whole percentage: 58%.
+ * @description A fraction as a whole percentage, rounded to the nearest: 58%. A share above zero that would round to
+ * 0% reads <1% instead, so a small but real share never looks empty.
  */
 export function percent(fraction: number): string {
-    return `${Math.round(fraction * 100)}${numberStyle().unitSeparator ?? ''}%`;
+    const separator: string = numberStyle().unitSeparator ?? '';
+    const whole: number = Math.round(fraction * 100);
+    return whole !== 0 || fraction <= 0 ? `${whole}${separator}%` : `<${separator}1${separator}%`;
 }
 
 /**
