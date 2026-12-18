@@ -83,7 +83,7 @@ function AppTileComponent(props: AppTileComponentProps): JSX.Element {
                 <ChevronRight size={18} className='text-ink-quaternary transition group-hover:text-ink-tertiary' />
             </div>
             {Widget !== undefined && (
-                <div className='mt-5 border-t border-hairline pt-4 lg:flex lg:min-h-[300px] lg:flex-1 lg:items-center lg:justify-center lg:pt-6'>
+                <div className='mt-5 border-t border-hairline pt-4 [container-type:inline-size] lg:flex lg:min-h-[300px] lg:flex-1 lg:flex-col lg:justify-center lg:pt-6'>
                     <Suspense fallback={<div className='h-[118px]' />}>
                         <Widget />
                     </Suspense>

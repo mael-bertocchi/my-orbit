@@ -53,7 +53,7 @@ function ComparisonLineComponent(props: ComparisonLineComponentProps): JSX.Eleme
 /**
  * @function BudgetGlanceComponent
  * @description What this month spent so far against the month before by the same day, and how it is shared among the
- * categories: a bar on a phone, a ring on a desktop.
+ * categories: a bar when its tile is narrow, a ring beside the figures once it is wide enough for both.
  */
 function BudgetGlanceComponent(): JSX.Element {
     const { store } = useBudgetContext();
@@ -81,7 +81,7 @@ function BudgetGlanceComponent(): JSX.Element {
 
     return (
         <>
-            <div className='lg:hidden'>
+            <div className='roomy:hidden'>
                 <p className='text-[13px] font-medium text-ink-secondary'>{t('stats.spentThisMonth')}</p>
                 <p className='mt-0.5 text-[30px] font-semibold leading-tight tracking-tight tabular-nums'>{euro(figures.spent)}</p>
                 <ComparisonLineComponent figures={figures} />
@@ -91,12 +91,12 @@ function BudgetGlanceComponent(): JSX.Element {
                     ))}
                 </div>
             </div>
-            <div className='hidden items-center gap-10 lg:flex'>
+            <div className='hidden items-center justify-center gap-10 roomy:flex'>
                 <DonutComponent slices={slices} size={200} label={t('stats.splitLabel')}>
                     <span className='px-8 text-[12px] font-medium leading-tight text-ink-secondary'>{t('stats.spentThisMonth')}</span>
                     <span className='mt-0.5 text-[28px] font-semibold leading-none tracking-tight tabular-nums'>{euro(figures.spent)}</span>
                 </DonutComponent>
-                <dl className='flex flex-col gap-5'>
+                <dl className='flex min-w-0 flex-col gap-5'>
                     <div>
                         <dt className='text-[13px] text-ink-secondary'>{t('stats.operations')}</dt>
                         <dd className='text-[24px] font-semibold tabular-nums'>{figures.operationCount}</dd>
